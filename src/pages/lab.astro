@@ -1,7 +1,7 @@
 ---
 import Base from '../layouts/Base.astro';
 import Badge from '../components/Badge.astro';
-import { lab, fmt } from '../lib/notion.js';
+import { lab, fmt, notesOf } from '../lib/notion.js';
 ---
 <Base title="실험실" here="lab">
   <h1>실험실</h1>
@@ -12,7 +12,7 @@ import { lab, fmt } from '../lib/notion.js';
         <div><Badge p={x} status={x.상태} /></div>
         <strong>{x.제목}</strong>
         <span class="mute small">{x['한 줄 소개']}</span>
-        <span class="foot"><span class="num">{fmt(x.시작일)} 시작</span>{x['배운 것'].length > 0 && <span class="mute small">배운 것 {x['배운 것'].length}개</span>}</span>
+        <span class="foot"><span class="num">{fmt(x.시작일)} 시작</span>{notesOf(x).length > 0 && <span class="mute small">배운 것 {notesOf(x).length}개</span>}</span>
       </a>
     ))}
   </div>
