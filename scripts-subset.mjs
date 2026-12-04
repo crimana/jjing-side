@@ -11,6 +11,8 @@ for (const f of pages) {
   text += html.replace(/<style[\s\S]*?<\/style>|<script[\s\S]*?<\/script>/g, '').replace(/<[^>]+>/g, ' ');
   // 찡냥이 말풍선 대사처럼 스크립트 안에 있는 글자도 포함
   for (const m of html.matchAll(/"([^"]*[가-힣][^"]*)"/g)) text += m[1];
+  // tools/ 안의 도구(검사기 등)는 화면 문구가 스크립트 곳곳에 있어서, 한글은 전부 포함
+  if (f.includes('/tools/')) text += (html.match(/[가-힣·→↗…]/g) ?? []).join('');
 }
 for (let c = 0x20; c < 0x7f; c++) text += String.fromCharCode(c);
 const used = [...new Set(text)].join('');

@@ -1,0 +1,846 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-ieW2hEHV2+Bz6x4k077Z+apYY/za2HcRJtkX/3M3vQQ='; style-src 'unsafe-inline'; img-src 'self'; font-src 'self'; frame-src 'none'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>SEO 검사기 · 찡냥이 옆자리</title>
+<style>/* 찡냥이 옆자리 · SEO 검사기 (원본: 페이지 살펴보기) · 1rem = 10px */
+@font-face{font-family:"SUITE";font-weight:300 900;font-display:swap;src:url("../../fonts/suite.woff2") format("woff2")}
+*{box-sizing: border-box;}
+:root{
+  color-scheme: light;
+  /* color */
+  --ink: #2b211c;
+  --muted: #7d7168;
+  --tertiary: #9c8f84;
+  --whisper: #a89a8e;
+  --line: #efe6dc;
+  --line-strong: #e3d6c8;
+  --paper: #fdf9f5;
+  --sunken: #f6efe7;
+  --brand: #e0607e;
+  --brand-top: #e8778f;
+  --brand-bottom: #d4506f;
+  --brand-tint: #fbe6ec;
+  --brand-line: #f2b3c3;
+  /* radius */
+  --r-xs: .4rem; --r-sm: .8rem; --r-md: 1.2rem; --r-lg: 1.6rem; --r-xl: 2.4rem; --r-full: 999px;
+  /* type */
+  --font: "SUITE", "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", system-ui, sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --head-h: 7.2rem;
+  --shadow-sm: 0 .1rem .2rem rgba(43,33,28,.04), 0 .2rem .8rem rgba(43,33,28,.04);
+}
+html{font-size: 62.5%;}
+body{margin: 0; color: var(--ink); font: 400 1.5rem/1.65 var(--font); letter-spacing: -.01em; background: #fff; overflow-wrap: anywhere; word-break: keep-all; -webkit-font-smoothing: antialiased;}
+button,input,select,textarea{font: inherit; color: inherit; letter-spacing: inherit;}
+button,select,input,textarea{border: 1px solid var(--line-strong); border-radius: var(--r-md); background: white;}
+button{cursor: pointer; padding: .8rem 1.4rem; line-height: 1.5; font-size: 1.4rem; font-weight: 600; transition: background .15s, border-color .15s;}
+button:hover,summary:hover{background: var(--sunken);}
+:focus-visible{outline: .3rem solid var(--brand-line); outline-offset: .2rem;}
+[hidden]{display: none !important;}
+a{color: var(--ink); text-underline-offset: .3rem; text-decoration-color: var(--line-strong);}
+a:hover{color: var(--brand); text-decoration-color: currentColor;}
+.skip{position: fixed; top: -8rem; background: white; z-index: 5; padding: 1rem; border-radius: var(--r-sm);}
+.skip:focus{top: .8rem; left: .8rem;}
+
+/* sidebar */
+.sidebar{width: 24rem; position: fixed; inset: var(--head-h) auto 0 0; display: flex; flex-direction: column; border-right: 1px solid var(--line); background: var(--paper); padding: 2.4rem 1.6rem 2rem; overflow: auto;}
+.mark{display: grid; place-items: center; flex-shrink: 0; width: 4rem; height: 4rem; border-radius: var(--r-md); color: white; background: linear-gradient(180deg, var(--brand-top), var(--brand-bottom)); box-shadow: 0 .4rem 1.2rem rgba(224,96,126,.28);}
+.mark svg{width: 2.2rem; height: 2.2rem; fill: none; stroke: currentColor; stroke-width: 3.4; stroke-linecap: round; stroke-linejoin: round;}
+nav button{display: flex; align-items: center; gap: 1.2rem; width: 100%; margin-bottom: .2rem; border: 1px solid transparent; background: transparent; text-align: left; padding: 1rem 1.2rem; font-weight: 500; color: var(--muted);}
+nav button:hover{background: var(--sunken); color: var(--ink);}
+nav button[aria-current="page"]{background: white; border-color: var(--line); color: var(--ink); font-weight: 700; box-shadow: var(--shadow-sm);}
+nav button[aria-current="page"] svg{color: var(--brand);}
+nav svg{width: 1.8rem; height: 1.8rem; flex-shrink: 0; stroke: currentColor; fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round;}
+nav button:last-child{margin-top: 1.6rem; position: relative;}
+nav button:last-child:before{content: ''; position: absolute; left: 1.2rem; right: 1.2rem; top: -.9rem; border-top: 1px solid var(--line);}
+.versions{margin: auto 1.2rem 0; padding-top: 3.2rem; color: var(--tertiary); font: 1.2rem/1.9 var(--mono); letter-spacing: 0;}
+
+/* site header (찡냥이 옆자리) */
+.site-head{position: sticky; top: 0; z-index: 4; height: var(--head-h); display: flex; align-items: center; gap: 4rem; padding: 0 2.8rem; background: rgba(255,255,255,.92); backdrop-filter: blur(12px); border-bottom: 1px solid var(--line);}
+.site-brand{display: inline-flex; align-items: center; gap: 1rem; color: var(--ink); text-decoration: none; font-size: 2.2rem; font-weight: 800; letter-spacing: -.04em;}
+.site-brand:hover{color: var(--ink);}
+.site-brand .cat{width: 3.2rem; height: 3.2rem; image-rendering: pixelated;}
+.site-brand .mark svg{width: 2rem; height: 2rem;}
+.site-nav{display: flex; gap: 2.8rem;}
+.site-nav a{color: var(--muted); text-decoration: none; font-size: 1.6rem; font-weight: 600; letter-spacing: -.02em;}
+.site-nav a:hover{color: var(--ink);}
+.site-head .offline{margin-left: auto;}
+main{margin-left: 24rem;}
+.offline{display: inline-flex; align-items: center; padding: .4rem 1.2rem; border: 1px solid var(--line); border-radius: var(--r-full); background: white; color: var(--muted); font-size: 1.3rem; font-weight: 500;}
+.offline:before{content: ''; display: inline-block; width: .6rem; height: .6rem; border-radius: 50%; background: #12805C; margin-right: .8rem; box-shadow: 0 0 0 .3rem #E3F2EB;}
+
+/* layout & type */
+.wrap{max-width: 140rem; margin: auto; padding: 4.8rem 4.8rem 9.6rem;}
+.heading,.row,.actions,.tabs,.barlabel{display: flex; align-items: center; justify-content: space-between; gap: 1.2rem; flex-wrap: wrap;}
+.heading{margin-bottom: 3.2rem; align-items: flex-end;}
+h1,h2,h3,p{margin: 0;}
+h1{font-size: clamp(3.2rem, 3.2vw, 4.8rem); line-height: 1.2; letter-spacing: -.04em; font-weight: 800; text-wrap: balance;}
+h2{font-size: 2rem; line-height: 1.4; letter-spacing: -.03em; font-weight: 700; margin: 4.8rem 0 1.6rem; text-wrap: balance;}
+h3{font-size: 1.6rem; letter-spacing: -.02em; font-weight: 700; margin: 1.8rem 0 .8rem;}
+p{text-wrap: pretty;}
+.heading p,.note,.muted{color: var(--muted);}
+.heading p{margin-top: 1rem; font-size: 1.6rem;}
+.note{font-size: 1.4rem; margin: .4rem 0;}
+
+/* input */
+#inputPanel{border: 1px solid var(--line); border-radius: var(--r-xl); padding: 2.8rem 3.2rem 3.2rem; background: white; box-shadow: var(--shadow-sm);}
+.row h2{margin: 0;}
+.row{margin-bottom: 2rem;}
+.plain{background: transparent; border-color: transparent; color: var(--muted); text-decoration: underline; text-underline-offset: .3rem; text-decoration-color: var(--line-strong);}
+.plain:hover{background: transparent; color: var(--ink);}
+label{display: block; font-size: 1.4rem; font-weight: 600;}
+input,select,textarea{width: 100%; padding: 1.1rem 1.4rem; font-size: 1.5rem; font-weight: 400; line-height: 1.6; margin-top: .6rem; transition: border-color .15s, box-shadow .15s;}
+input:hover,select:hover,textarea:hover{border-color: var(--tertiary);}
+input:focus,select:focus,textarea:focus{outline: none; border-color: var(--brand); box-shadow: 0 0 0 .4rem var(--brand-tint);}
+textarea,pre,code,.numeric{font-family: var(--mono); letter-spacing: 0;}
+textarea{background: var(--paper); min-height: 16rem; resize: vertical; font-size: 1.3rem; line-height: 1.7; padding: 1.6rem 1.8rem;}
+textarea::placeholder,input::placeholder{color: var(--whisper); font-family: var(--font);}
+.fields{display: grid; grid-template-columns: minmax(15rem, 1fr) minmax(20rem, 2fr) auto; align-items: end; gap: 1.4rem; margin-top: 1.6rem;}
+.primary{color: white; background: linear-gradient(180deg, var(--brand-top), var(--brand-bottom)); border-color: transparent; padding: 1.2rem 2.4rem; font-size: 1.5rem; font-weight: 700; box-shadow: 0 .6rem 1.6rem rgba(224,96,126,.28);}
+.primary:hover{background: var(--brand-bottom);}
+#message:not(:empty){display: inline-flex; margin-top: 1.6rem; padding: 1rem 1.6rem; border-radius: var(--r-md); background: var(--brand-tint); color: #a8405a; font-size: 1.4rem; font-weight: 600;}
+
+/* metrics */
+.metrics{display: grid; grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr)); gap: 1rem; margin: 1.6rem 0 2.4rem;}
+.metric{padding: 1.6rem 1.8rem; border: 1px solid var(--line); border-radius: var(--r-lg); background: var(--paper);}
+.metric:first-child{background: white;}
+.metric strong{display: block; font-size: 3.2rem; line-height: 1.3; font-weight: 800; letter-spacing: -.04em; font-variant-numeric: tabular-nums; margin-top: .4rem;}
+.metric span{font-size: 1.3rem; color: var(--muted); font-weight: 600;}
+
+/* table */
+.tablebox{overflow-x: auto; border: 1px solid var(--line); border-radius: var(--r-lg); background: white;}
+table{width: 100%; border-collapse: collapse; text-align: left; font-size: 1.4rem;}
+th,td{padding: 1.2rem 1.6rem; border-bottom: 1px solid var(--line); vertical-align: top;}
+tbody tr:last-child td{border-bottom: 0;}
+th{background: var(--paper); font-weight: 600; font-size: 1.3rem; color: var(--muted); white-space: nowrap;}
+td button{padding: .4rem 1rem; font-size: 1.3rem;}
+
+/* status pill */
+.pill{display: inline-flex; align-items: center; border-radius: var(--r-full); padding: .2rem 1rem; background: var(--sunken); color: var(--muted); font-size: 1.2rem; line-height: 1.6; white-space: nowrap; font-weight: 700; letter-spacing: -.01em;}
+.s0{color: #12805C; background: #E7F4EE;}
+.s1{color: #C4343A; background: #FCEBEC;}
+.s2{color: #A8620A; background: #FDF1DF;}
+.s3{color: #a8405a; background: var(--brand-tint);}
+
+label:has(#filter){max-width: 24rem; margin-bottom: 1.6rem;}
+td{font-variant-numeric: tabular-nums;}
+
+/* findings */
+details.finding{border: 1px solid var(--line); border-radius: var(--r-md); background: white; margin-bottom: .8rem; overflow: hidden;}
+details.finding[open]{border-color: var(--line-strong); box-shadow: var(--shadow-sm);}
+details.block{border-bottom: 1px solid var(--line);}
+summary{cursor: pointer; padding: 1.2rem .4rem;}
+summary::marker{color: var(--tertiary);}
+details.finding>summary{padding: 1.4rem 1.8rem; font-weight: 600;}
+summary>span{margin-right: .9rem;}
+summary small{margin-left: .4rem; font: 500 1.2rem var(--mono); letter-spacing: 0; color: var(--tertiary);}
+.detail{padding: 1.2rem 2rem 2rem; background: var(--paper); font-size: 1.4rem;}
+details.finding .detail{border-top: 1px solid var(--line);}
+dl{display: grid; grid-template-columns: minmax(9rem, 14.5rem) 1fr; gap: .8rem 1.6rem; margin: 1.2rem 0 1.6rem;}
+dt{color: var(--muted); font-weight: 600;}
+dd{margin: 0; min-width: 0;}
+pre{white-space: pre-wrap; overflow-wrap: anywhere; background: var(--sunken); border: 1px solid var(--line); padding: 1.2rem 1.4rem; border-radius: var(--r-sm); max-height: 35rem; overflow: auto; font-size: 1.3rem; line-height: 1.6;}
+
+/* tabs & actions */
+.actions{justify-content: flex-start; margin: 2rem 0;}
+.tabs{display: inline-flex; gap: .4rem; padding: .4rem; margin: 1.6rem 0; background: var(--sunken); border-radius: var(--r-md);}
+.tabs button{border: 0; background: transparent; padding: .8rem 1.6rem; border-radius: var(--r-sm); color: var(--muted);}
+.tabs button:hover{color: var(--ink);}
+.tabs button[aria-pressed="true"]{background: white; color: var(--ink); font-weight: 700; box-shadow: var(--shadow-sm);}
+.empty{border: 1px dashed var(--line-strong); border-radius: var(--r-lg); padding: 3.2rem; color: var(--muted); background: var(--paper);}
+.empty button{margin-left: .8rem;}
+
+/* reader & preview */
+.reader,.preview{padding: 2.8rem 3.2rem; border: 1px solid var(--line); border-radius: var(--r-lg); margin-top: 1.2rem; background: white;}
+.preview h3{font-size: 1.8rem;}
+.reader :is(h1,h2,h3,h4,h5,h6){margin: 2rem 0 .8rem; line-height: 1.4; letter-spacing: -.03em;}
+.reader h1{font-size: 2.8rem;}
+.reader p,.reader address{margin: .9rem 0;}
+.reader dl{display: block;}
+.reader .imag,.placeholder{background: var(--paper); padding: .4rem 1rem; color: var(--muted); border: 1px dashed var(--line-strong); border-radius: var(--r-sm);}
+.reader .link{text-decoration: underline; text-underline-offset: .3rem;}
+.placeholder{min-height: 12rem; display: grid; place-content: center; text-align: center; margin-bottom: 1.4rem;}
+.grid2{display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2.4rem;}
+.grid2 h2{margin-top: 0;}
+.meter{height: .8rem; background: var(--sunken); margin: .6rem 0 1.6rem; border-radius: var(--r-full); overflow: hidden;}
+.meter i{height: 100%; display: block; background: var(--brand); border-radius: var(--r-full);}
+td .meter{margin: .6rem 0 .2rem;}
+.barlabel{font-size: 1.4rem;}
+.tree{padding-left: 1.8rem; border-left: 1px solid var(--line-strong); margin: .4rem 0;}
+.tree summary{padding: .3rem 0;}
+
+@media(max-width:1000px){.sidebar{width: 20rem;} main{margin-left: 20rem;} .wrap{padding: 3.2rem 2.4rem 6.4rem;} .site-head{gap: 2.4rem; padding: 0 2rem;} .site-nav{gap: 1.8rem;} .fields{grid-template-columns: 1fr 1fr;} .fields button{justify-self: start;}}
+@media(max-width:720px){.sidebar{position: static; width: auto; padding: 1.2rem 1.6rem; border-right: 0; border-bottom: 1px solid var(--line);} nav{display: flex; overflow-x: auto; gap: .4rem;} nav button{width: auto; flex-shrink: 0; margin: 0;} nav button:last-child{margin: 0;} nav button:last-child:before{display: none;} .versions,.site-nav,.site-head .offline{display: none;} .site-head{position: static;} main{margin: 0;} .grid2,.fields{grid-template-columns: 1fr;} .wrap{padding: 2.4rem 1.6rem;} #inputPanel{padding: 2rem; border-radius: var(--r-lg);} dl{grid-template-columns: 9rem 1fr;}}
+
+.selectorField{grid-column: span 2;}
+@media(max-width:720px){.selectorField{grid-column: auto;}}
+
+#printReport{display:none}
+.heading-tools,#printTools{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+#printTools label{font-size:13px;color:var(--muted)}
+#printScope{width:auto;margin:0;padding:7px 8px}
+#savePDF{background:var(--ink);color:white}
+
+@page{
+ size:A4 portrait;
+ /* Reserve space inside the page, leaving no margin for an automatic URL. */
+ margin:0 16mm;
+ padding:17mm 0;
+ @bottom-left{content:"찡냥이 옆자리 · SEO 검사기";height:17mm;margin-top:-17mm;color:#616764;font:8pt Arial,sans-serif}
+ @bottom-right{content:counter(page) " / " counter(pages);height:17mm;margin-top:-17mm;color:#616764;font:8pt Arial,sans-serif}
+}
+@media print{
+ body:has(#printReport:not(:empty)) > :not(#printReport){display:none!important}
+ #printReport:not(:empty){display:block}
+ #printReport{
+   --report-korean:"Pretendard Variable",Pretendard,"Apple SD Gothic Neo","Malgun Gothic",AppleGothic,NanumGothic,"Noto Sans KR","Noto Sans CJK KR",sans-serif;
+   font:9.4pt/1.5 "Pretendard Variable",Pretendard,Arial,var(--report-korean);font-synthesis:none;color:#202421;overflow-wrap:anywhere;
+   -webkit-print-color-adjust:exact;print-color-adjust:exact;
+ }
+ #printReport .report-byline{display:flex;justify-content:space-between;align-items:baseline;border-top:2pt solid #252a27;padding-top:2.5mm;font-size:9pt}
+ #printReport h1{font-size:30pt;line-height:1.15;letter-spacing:-1.2pt;margin:8mm 0 2mm}
+ #printReport .report-title>p{font-size:14pt;margin:0 0 4mm}
+ #printReport h2{font-size:17pt;border-top:1pt solid #343936;padding-top:3mm;margin:7mm 0 2.5mm;letter-spacing:-.6pt}
+ #printReport h3{font-size:11.5pt;margin:4mm 0 2mm}
+ #printReport .report-category{font-size:13pt}
+ #printReport h4,#printReport h5{margin:0}
+ #printReport h4{font-size:11pt}
+ #printReport h5{font-size:8pt;color:#535954;margin:2mm 0 1mm}
+ #printReport :is(h1,h2,h3,h4,h5,thead,.report-excerpt>b,.report-finding>header){break-after:avoid}
+ #printReport .tablebox{overflow:visible}
+ #printReport :is(table,tr,.report-finding,.report-excerpt,.summary-counts){break-inside:avoid}
+ #printReport thead{display:table-header-group}
+ #printReport table{font-size:8.4pt;line-height:1.4}
+ #printReport :is(th,td){padding:1.6mm;white-space:normal}
+ #printReport dl{display:block;margin:1.5mm 0 2mm}
+ #printReport dt{float:left;clear:left;width:25mm;color:#585e59}
+ #printReport dd{margin:0 0 1mm 27mm;min-height:1.5em}
+ #printReport .summary-chart{display:block;width:100%;height:3mm;margin:3mm 0 2mm}
+ #printReport .summary-counts{display:flex;justify-content:space-between;margin:0 0 4mm;font-size:8.5pt}
+ #printReport .summary-counts strong{display:block;font-size:16pt;font-variant-numeric:tabular-nums}
+ #printReport .tone-0{fill:#48765e;color:#37634a}
+ #printReport .tone-1{fill:#ac4544;color:#993333}
+ #printReport .tone-2{fill:#b98a39;color:#79540f}
+ #printReport .tone-3{fill:#637b9a;color:#405675}
+ #printReport .tone-4{fill:#aab0ab;color:#626962}
+ #printReport .tone-5{fill:#727872;color:#525852}
+ #printReport .report-finding{padding:2.6mm 0;border-top:.5pt solid #c8ccc8}
+ #printReport .report-finding>header{display:flex;align-items:baseline;gap:2mm}
+ #printReport small{font-size:8pt;color:#636964;font-weight:500}
+ #printReport .report-finding small{margin-left:auto}
+ #printReport .pill{font-size:8pt;line-height:1.4}
+ #printReport .report-excerpt{border-left:1.5pt solid #c6ccc6;padding-left:2.5mm;margin:1.5mm 0;font-size:8pt}
+ #printReport pre,#printReport code{font-family:Consolas,"Courier New",var(--report-korean)}
+ #printReport pre{font-size:8pt;line-height:1.4;white-space:pre-wrap;overflow-wrap:anywhere;max-height:none;overflow:visible;background:none;border:0;padding:0;margin:.5mm 0}
+ #printReport .report-reader{break-before:page}
+ #printReport .compact-reader{break-before:auto;margin-top:5mm}
+ #printReport .report-reader>h2:first-child{margin-top:0}
+ #printReport .report-reader>h2:not(:first-child){font-size:11.5pt;border:0;padding:0;margin:4mm 0 2mm}
+ #printReport .barlabel,#printReport .note{font-size:8.5pt}
+ #printReport .meter{height:1.5mm;margin:1mm 0 2mm}
+ #printReport .reader{border:0;border-left:1.5pt solid #bdc4bd;background:none;padding:0 0 0 3mm;margin:2mm 0}
+ #printReport .reader :is(h1,h2,h3,h4,h5,h6){font-size:11pt;margin:3mm 0 1mm;border:0;padding:0}
+ #printReport .reader p{margin:1mm 0}
+ #printReport .reader :is(ol,ul){margin:1mm 0}
+ #printReport p,#printReport pre{orphans:3;widows:3}
+}
+</style>
+</head>
+<body>
+<a class="skip" href="#workspace">본문으로 이동</a>
+<header class="site-head"><a class="site-brand" href="../../index.html" aria-label="찡냥이 옆자리 홈"><img class="cat" src="../../images/cat/pixel-happy.png" alt="" width="32" height="32"><span>찡냥이 옆자리</span></a><nav class="site-nav" aria-label="사이트 메뉴"><a href="../../notes.html">배운 것</a><a href="../../lab.html">실험실</a></nav><span class="offline">브라우저 안에서만 분석해요</span></header>
+<aside class="sidebar"><nav id="nav" aria-label="검사 메뉴"></nav><div class="versions" id="versions"></div></aside>
+<main id="workspace" tabindex="-1"><span id="crumb" hidden></span><div class="wrap"><div class="heading"><div><h1 id="heading">Overview</h1><p id="intro"></p></div><div class="heading-tools"><button id="edit" hidden>입력 수정</button><div id="printTools" hidden><label for="printScope">출력 범위</label><select id="printScope"><option value="all">전체 보고서</option><option value="issues">문제 항목만 (오류·주의)</option></select><button type="button" id="savePDF">PDF 저장</button></div></div></div>
+<section id="inputPanel"><form id="inputForm" autocomplete="off"><div class="row"><h2>검사할 페이지</h2><button type="button" id="sample" class="plain">예시 HTML 불러오기</button></div><label for="source">HTML 소스</label><textarea id="source" rows="7" spellcheck="false" placeholder="페이지 소스 보기에서 복사한 HTML을 붙여넣으세요."></textarea><div class="fields"><label>페이지 유형<select id="type"></select></label><label>페이지 URL <span class="muted">(선택)</span><input id="url" placeholder="https://example.com/page" spellcheck="false"></label><button class="primary" type="submit">분석 실행 <span aria-hidden="true">→</span></button></div></form></section>
+<div id="message" role="status" aria-live="polite"></div><section id="view"></section></div></main>
+<article id="printReport" aria-label="검사 결과 보고서"></article>
+<script>'use strict';
+const sampleHTML="<!doctype html>\n<html lang=\"ko\">\n<head>\n<meta charset=\"utf-8\">\n<title>무릎 관절염 안내 | 예시클리닉</title>\n<meta name=\"description\" content=\"예시클리닉의 무릎 관절염 안내 페이지입니다.\">\n<link rel=\"canonical\" href=\"https://example.com/knee\">\n<meta property=\"og:title\" content=\"무릎 관절염 안내\">\n<meta property=\"og:description\" content=\"증상과 진료 과정을 살펴보세요.\">\n<meta property=\"og:image\" content=\"/images/knee.jpg\">\n<meta property=\"og:url\" content=\"https://example.com/knee\">\n<meta property=\"og:type\" content=\"article\">\n<meta name=\"twitter:card\" content=\"summary_large_image\">\n<script type=\"application/ld+json\">\n{\"@context\":\"https://schema.org\",\"@graph\":[{\"@type\":\"MedicalClinic\",\"@id\":\"#clinic\",\"name\":\"예시클리닉\",\"address\":{\"@type\":\"PostalAddress\",\"streetAddress\":\"예시로 12\"},\"telephone\":\"02-000-0000\"},{\"@type\":\"WebPage\",\"name\":\"무릎 관절염 안내\",\"url\":\"https://example.com/knee\",\"publisher\":{\"@id\":\"#clinic\"}}]}\n<\/script>\n</head>\n<body><header>예시클리닉</header>\n<main id=\"content\"><h1>무릎 관절염 안내</h1><h2>무릎 관절염이란?</h2>\n<p>이 페이지는 질환 정의와 증상을 설명하는 가상 검수 예시입니다.</p>\n<h2>주요 증상</h2><ul><li>증상과 변화 기록</li><li>진료 시 궁금한 점 정리</li></ul>\n<h2>진단 방법</h2><p>진료 절차를 안내합니다.</p><img src=\"/images/knee.jpg\" alt=\"무릎 관절 모식도\">\n<h2>자주 묻는 질문</h2><details><summary>어디에서 진료 시간을 확인하나요?</summary><p>홈페이지의 <a href=\"/hours\">진료시간 안내</a>를 확인해 주세요.</p></details>\n<p>의료진 감수 · 예시클리닉 김예시 원장</p></main>\n<footer><address>예시로 12</address><a href=\"tel:020000000\">02-000-0000</a></footer></body></html>\n";
+const entityMap={"Aacute":"\u00c1","aacute":"\u00e1","Aacute;":"\u00c1","aacute;":"\u00e1","Abreve;":"\u0102","abreve;":"\u0103","ac;":"\u223e","acd;":"\u223f","acE;":"\u223e\u0333","Acirc":"\u00c2","acirc":"\u00e2","Acirc;":"\u00c2","acirc;":"\u00e2","acute":"\u00b4","acute;":"\u00b4","Acy;":"\u0410","acy;":"\u0430","AElig":"\u00c6","aelig":"\u00e6","AElig;":"\u00c6","aelig;":"\u00e6","af;":"\u2061","Afr;":"\ud835\udd04","afr;":"\ud835\udd1e","Agrave":"\u00c0","agrave":"\u00e0","Agrave;":"\u00c0","agrave;":"\u00e0","alefsym;":"\u2135","aleph;":"\u2135","Alpha;":"\u0391","alpha;":"\u03b1","Amacr;":"\u0100","amacr;":"\u0101","amalg;":"\u2a3f","AMP":"&","amp":"&","AMP;":"&","amp;":"&","And;":"\u2a53","and;":"\u2227","andand;":"\u2a55","andd;":"\u2a5c","andslope;":"\u2a58","andv;":"\u2a5a","ang;":"\u2220","ange;":"\u29a4","angle;":"\u2220","angmsd;":"\u2221","angmsdaa;":"\u29a8","angmsdab;":"\u29a9","angmsdac;":"\u29aa","angmsdad;":"\u29ab","angmsdae;":"\u29ac","angmsdaf;":"\u29ad","angmsdag;":"\u29ae","angmsdah;":"\u29af","angrt;":"\u221f","angrtvb;":"\u22be","angrtvbd;":"\u299d","angsph;":"\u2222","angst;":"\u00c5","angzarr;":"\u237c","Aogon;":"\u0104","aogon;":"\u0105","Aopf;":"\ud835\udd38","aopf;":"\ud835\udd52","ap;":"\u2248","apacir;":"\u2a6f","apE;":"\u2a70","ape;":"\u224a","apid;":"\u224b","apos;":"'","ApplyFunction;":"\u2061","approx;":"\u2248","approxeq;":"\u224a","Aring":"\u00c5","aring":"\u00e5","Aring;":"\u00c5","aring;":"\u00e5","Ascr;":"\ud835\udc9c","ascr;":"\ud835\udcb6","Assign;":"\u2254","ast;":"*","asymp;":"\u2248","asympeq;":"\u224d","Atilde":"\u00c3","atilde":"\u00e3","Atilde;":"\u00c3","atilde;":"\u00e3","Auml":"\u00c4","auml":"\u00e4","Auml;":"\u00c4","auml;":"\u00e4","awconint;":"\u2233","awint;":"\u2a11","backcong;":"\u224c","backepsilon;":"\u03f6","backprime;":"\u2035","backsim;":"\u223d","backsimeq;":"\u22cd","Backslash;":"\u2216","Barv;":"\u2ae7","barvee;":"\u22bd","Barwed;":"\u2306","barwed;":"\u2305","barwedge;":"\u2305","bbrk;":"\u23b5","bbrktbrk;":"\u23b6","bcong;":"\u224c","Bcy;":"\u0411","bcy;":"\u0431","bdquo;":"\u201e","becaus;":"\u2235","Because;":"\u2235","because;":"\u2235","bemptyv;":"\u29b0","bepsi;":"\u03f6","bernou;":"\u212c","Bernoullis;":"\u212c","Beta;":"\u0392","beta;":"\u03b2","beth;":"\u2136","between;":"\u226c","Bfr;":"\ud835\udd05","bfr;":"\ud835\udd1f","bigcap;":"\u22c2","bigcirc;":"\u25ef","bigcup;":"\u22c3","bigodot;":"\u2a00","bigoplus;":"\u2a01","bigotimes;":"\u2a02","bigsqcup;":"\u2a06","bigstar;":"\u2605","bigtriangledown;":"\u25bd","bigtriangleup;":"\u25b3","biguplus;":"\u2a04","bigvee;":"\u22c1","bigwedge;":"\u22c0","bkarow;":"\u290d","blacklozenge;":"\u29eb","blacksquare;":"\u25aa","blacktriangle;":"\u25b4","blacktriangledown;":"\u25be","blacktriangleleft;":"\u25c2","blacktriangleright;":"\u25b8","blank;":"\u2423","blk12;":"\u2592","blk14;":"\u2591","blk34;":"\u2593","block;":"\u2588","bne;":"=\u20e5","bnequiv;":"\u2261\u20e5","bNot;":"\u2aed","bnot;":"\u2310","Bopf;":"\ud835\udd39","bopf;":"\ud835\udd53","bot;":"\u22a5","bottom;":"\u22a5","bowtie;":"\u22c8","boxbox;":"\u29c9","boxDL;":"\u2557","boxDl;":"\u2556","boxdL;":"\u2555","boxdl;":"\u2510","boxDR;":"\u2554","boxDr;":"\u2553","boxdR;":"\u2552","boxdr;":"\u250c","boxH;":"\u2550","boxh;":"\u2500","boxHD;":"\u2566","boxHd;":"\u2564","boxhD;":"\u2565","boxhd;":"\u252c","boxHU;":"\u2569","boxHu;":"\u2567","boxhU;":"\u2568","boxhu;":"\u2534","boxminus;":"\u229f","boxplus;":"\u229e","boxtimes;":"\u22a0","boxUL;":"\u255d","boxUl;":"\u255c","boxuL;":"\u255b","boxul;":"\u2518","boxUR;":"\u255a","boxUr;":"\u2559","boxuR;":"\u2558","boxur;":"\u2514","boxV;":"\u2551","boxv;":"\u2502","boxVH;":"\u256c","boxVh;":"\u256b","boxvH;":"\u256a","boxvh;":"\u253c","boxVL;":"\u2563","boxVl;":"\u2562","boxvL;":"\u2561","boxvl;":"\u2524","boxVR;":"\u2560","boxVr;":"\u255f","boxvR;":"\u255e","boxvr;":"\u251c","bprime;":"\u2035","Breve;":"\u02d8","breve;":"\u02d8","brvbar":"\u00a6","brvbar;":"\u00a6","Bscr;":"\u212c","bscr;":"\ud835\udcb7","bsemi;":"\u204f","bsim;":"\u223d","bsime;":"\u22cd","bsol;":"\\","bsolb;":"\u29c5","bsolhsub;":"\u27c8","bull;":"\u2022","bullet;":"\u2022","bump;":"\u224e","bumpE;":"\u2aae","bumpe;":"\u224f","Bumpeq;":"\u224e","bumpeq;":"\u224f","Cacute;":"\u0106","cacute;":"\u0107","Cap;":"\u22d2","cap;":"\u2229","capand;":"\u2a44","capbrcup;":"\u2a49","capcap;":"\u2a4b","capcup;":"\u2a47","capdot;":"\u2a40","CapitalDifferentialD;":"\u2145","caps;":"\u2229\ufe00","caret;":"\u2041","caron;":"\u02c7","Cayleys;":"\u212d","ccaps;":"\u2a4d","Ccaron;":"\u010c","ccaron;":"\u010d","Ccedil":"\u00c7","ccedil":"\u00e7","Ccedil;":"\u00c7","ccedil;":"\u00e7","Ccirc;":"\u0108","ccirc;":"\u0109","Cconint;":"\u2230","ccups;":"\u2a4c","ccupssm;":"\u2a50","Cdot;":"\u010a","cdot;":"\u010b","cedil":"\u00b8","cedil;":"\u00b8","Cedilla;":"\u00b8","cemptyv;":"\u29b2","cent":"\u00a2","cent;":"\u00a2","CenterDot;":"\u00b7","centerdot;":"\u00b7","Cfr;":"\u212d","cfr;":"\ud835\udd20","CHcy;":"\u0427","chcy;":"\u0447","check;":"\u2713","checkmark;":"\u2713","Chi;":"\u03a7","chi;":"\u03c7","cir;":"\u25cb","circ;":"\u02c6","circeq;":"\u2257","circlearrowleft;":"\u21ba","circlearrowright;":"\u21bb","circledast;":"\u229b","circledcirc;":"\u229a","circleddash;":"\u229d","CircleDot;":"\u2299","circledR;":"\u00ae","circledS;":"\u24c8","CircleMinus;":"\u2296","CirclePlus;":"\u2295","CircleTimes;":"\u2297","cirE;":"\u29c3","cire;":"\u2257","cirfnint;":"\u2a10","cirmid;":"\u2aef","cirscir;":"\u29c2","ClockwiseContourIntegral;":"\u2232","CloseCurlyDoubleQuote;":"\u201d","CloseCurlyQuote;":"\u2019","clubs;":"\u2663","clubsuit;":"\u2663","Colon;":"\u2237","colon;":":","Colone;":"\u2a74","colone;":"\u2254","coloneq;":"\u2254","comma;":",","commat;":"@","comp;":"\u2201","compfn;":"\u2218","complement;":"\u2201","complexes;":"\u2102","cong;":"\u2245","congdot;":"\u2a6d","Congruent;":"\u2261","Conint;":"\u222f","conint;":"\u222e","ContourIntegral;":"\u222e","Copf;":"\u2102","copf;":"\ud835\udd54","coprod;":"\u2210","Coproduct;":"\u2210","COPY":"\u00a9","copy":"\u00a9","COPY;":"\u00a9","copy;":"\u00a9","copysr;":"\u2117","CounterClockwiseContourIntegral;":"\u2233","crarr;":"\u21b5","Cross;":"\u2a2f","cross;":"\u2717","Cscr;":"\ud835\udc9e","cscr;":"\ud835\udcb8","csub;":"\u2acf","csube;":"\u2ad1","csup;":"\u2ad0","csupe;":"\u2ad2","ctdot;":"\u22ef","cudarrl;":"\u2938","cudarrr;":"\u2935","cuepr;":"\u22de","cuesc;":"\u22df","cularr;":"\u21b6","cularrp;":"\u293d","Cup;":"\u22d3","cup;":"\u222a","cupbrcap;":"\u2a48","CupCap;":"\u224d","cupcap;":"\u2a46","cupcup;":"\u2a4a","cupdot;":"\u228d","cupor;":"\u2a45","cups;":"\u222a\ufe00","curarr;":"\u21b7","curarrm;":"\u293c","curlyeqprec;":"\u22de","curlyeqsucc;":"\u22df","curlyvee;":"\u22ce","curlywedge;":"\u22cf","curren":"\u00a4","curren;":"\u00a4","curvearrowleft;":"\u21b6","curvearrowright;":"\u21b7","cuvee;":"\u22ce","cuwed;":"\u22cf","cwconint;":"\u2232","cwint;":"\u2231","cylcty;":"\u232d","Dagger;":"\u2021","dagger;":"\u2020","daleth;":"\u2138","Darr;":"\u21a1","dArr;":"\u21d3","darr;":"\u2193","dash;":"\u2010","Dashv;":"\u2ae4","dashv;":"\u22a3","dbkarow;":"\u290f","dblac;":"\u02dd","Dcaron;":"\u010e","dcaron;":"\u010f","Dcy;":"\u0414","dcy;":"\u0434","DD;":"\u2145","dd;":"\u2146","ddagger;":"\u2021","ddarr;":"\u21ca","DDotrahd;":"\u2911","ddotseq;":"\u2a77","deg":"\u00b0","deg;":"\u00b0","Del;":"\u2207","Delta;":"\u0394","delta;":"\u03b4","demptyv;":"\u29b1","dfisht;":"\u297f","Dfr;":"\ud835\udd07","dfr;":"\ud835\udd21","dHar;":"\u2965","dharl;":"\u21c3","dharr;":"\u21c2","DiacriticalAcute;":"\u00b4","DiacriticalDot;":"\u02d9","DiacriticalDoubleAcute;":"\u02dd","DiacriticalGrave;":"`","DiacriticalTilde;":"\u02dc","diam;":"\u22c4","Diamond;":"\u22c4","diamond;":"\u22c4","diamondsuit;":"\u2666","diams;":"\u2666","die;":"\u00a8","DifferentialD;":"\u2146","digamma;":"\u03dd","disin;":"\u22f2","div;":"\u00f7","divide":"\u00f7","divide;":"\u00f7","divideontimes;":"\u22c7","divonx;":"\u22c7","DJcy;":"\u0402","djcy;":"\u0452","dlcorn;":"\u231e","dlcrop;":"\u230d","dollar;":"$","Dopf;":"\ud835\udd3b","dopf;":"\ud835\udd55","Dot;":"\u00a8","dot;":"\u02d9","DotDot;":"\u20dc","doteq;":"\u2250","doteqdot;":"\u2251","DotEqual;":"\u2250","dotminus;":"\u2238","dotplus;":"\u2214","dotsquare;":"\u22a1","doublebarwedge;":"\u2306","DoubleContourIntegral;":"\u222f","DoubleDot;":"\u00a8","DoubleDownArrow;":"\u21d3","DoubleLeftArrow;":"\u21d0","DoubleLeftRightArrow;":"\u21d4","DoubleLeftTee;":"\u2ae4","DoubleLongLeftArrow;":"\u27f8","DoubleLongLeftRightArrow;":"\u27fa","DoubleLongRightArrow;":"\u27f9","DoubleRightArrow;":"\u21d2","DoubleRightTee;":"\u22a8","DoubleUpArrow;":"\u21d1","DoubleUpDownArrow;":"\u21d5","DoubleVerticalBar;":"\u2225","DownArrow;":"\u2193","Downarrow;":"\u21d3","downarrow;":"\u2193","DownArrowBar;":"\u2913","DownArrowUpArrow;":"\u21f5","DownBreve;":"\u0311","downdownarrows;":"\u21ca","downharpoonleft;":"\u21c3","downharpoonright;":"\u21c2","DownLeftRightVector;":"\u2950","DownLeftTeeVector;":"\u295e","DownLeftVector;":"\u21bd","DownLeftVectorBar;":"\u2956","DownRightTeeVector;":"\u295f","DownRightVector;":"\u21c1","DownRightVectorBar;":"\u2957","DownTee;":"\u22a4","DownTeeArrow;":"\u21a7","drbkarow;":"\u2910","drcorn;":"\u231f","drcrop;":"\u230c","Dscr;":"\ud835\udc9f","dscr;":"\ud835\udcb9","DScy;":"\u0405","dscy;":"\u0455","dsol;":"\u29f6","Dstrok;":"\u0110","dstrok;":"\u0111","dtdot;":"\u22f1","dtri;":"\u25bf","dtrif;":"\u25be","duarr;":"\u21f5","duhar;":"\u296f","dwangle;":"\u29a6","DZcy;":"\u040f","dzcy;":"\u045f","dzigrarr;":"\u27ff","Eacute":"\u00c9","eacute":"\u00e9","Eacute;":"\u00c9","eacute;":"\u00e9","easter;":"\u2a6e","Ecaron;":"\u011a","ecaron;":"\u011b","ecir;":"\u2256","Ecirc":"\u00ca","ecirc":"\u00ea","Ecirc;":"\u00ca","ecirc;":"\u00ea","ecolon;":"\u2255","Ecy;":"\u042d","ecy;":"\u044d","eDDot;":"\u2a77","Edot;":"\u0116","eDot;":"\u2251","edot;":"\u0117","ee;":"\u2147","efDot;":"\u2252","Efr;":"\ud835\udd08","efr;":"\ud835\udd22","eg;":"\u2a9a","Egrave":"\u00c8","egrave":"\u00e8","Egrave;":"\u00c8","egrave;":"\u00e8","egs;":"\u2a96","egsdot;":"\u2a98","el;":"\u2a99","Element;":"\u2208","elinters;":"\u23e7","ell;":"\u2113","els;":"\u2a95","elsdot;":"\u2a97","Emacr;":"\u0112","emacr;":"\u0113","empty;":"\u2205","emptyset;":"\u2205","EmptySmallSquare;":"\u25fb","emptyv;":"\u2205","EmptyVerySmallSquare;":"\u25ab","emsp13;":"\u2004","emsp14;":"\u2005","emsp;":"\u2003","ENG;":"\u014a","eng;":"\u014b","ensp;":"\u2002","Eogon;":"\u0118","eogon;":"\u0119","Eopf;":"\ud835\udd3c","eopf;":"\ud835\udd56","epar;":"\u22d5","eparsl;":"\u29e3","eplus;":"\u2a71","epsi;":"\u03b5","Epsilon;":"\u0395","epsilon;":"\u03b5","epsiv;":"\u03f5","eqcirc;":"\u2256","eqcolon;":"\u2255","eqsim;":"\u2242","eqslantgtr;":"\u2a96","eqslantless;":"\u2a95","Equal;":"\u2a75","equals;":"=","EqualTilde;":"\u2242","equest;":"\u225f","Equilibrium;":"\u21cc","equiv;":"\u2261","equivDD;":"\u2a78","eqvparsl;":"\u29e5","erarr;":"\u2971","erDot;":"\u2253","Escr;":"\u2130","escr;":"\u212f","esdot;":"\u2250","Esim;":"\u2a73","esim;":"\u2242","Eta;":"\u0397","eta;":"\u03b7","ETH":"\u00d0","eth":"\u00f0","ETH;":"\u00d0","eth;":"\u00f0","Euml":"\u00cb","euml":"\u00eb","Euml;":"\u00cb","euml;":"\u00eb","euro;":"\u20ac","excl;":"!","exist;":"\u2203","Exists;":"\u2203","expectation;":"\u2130","ExponentialE;":"\u2147","exponentiale;":"\u2147","fallingdotseq;":"\u2252","Fcy;":"\u0424","fcy;":"\u0444","female;":"\u2640","ffilig;":"\ufb03","fflig;":"\ufb00","ffllig;":"\ufb04","Ffr;":"\ud835\udd09","ffr;":"\ud835\udd23","filig;":"\ufb01","FilledSmallSquare;":"\u25fc","FilledVerySmallSquare;":"\u25aa","fjlig;":"fj","flat;":"\u266d","fllig;":"\ufb02","fltns;":"\u25b1","fnof;":"\u0192","Fopf;":"\ud835\udd3d","fopf;":"\ud835\udd57","ForAll;":"\u2200","forall;":"\u2200","fork;":"\u22d4","forkv;":"\u2ad9","Fouriertrf;":"\u2131","fpartint;":"\u2a0d","frac12":"\u00bd","frac12;":"\u00bd","frac13;":"\u2153","frac14":"\u00bc","frac14;":"\u00bc","frac15;":"\u2155","frac16;":"\u2159","frac18;":"\u215b","frac23;":"\u2154","frac25;":"\u2156","frac34":"\u00be","frac34;":"\u00be","frac35;":"\u2157","frac38;":"\u215c","frac45;":"\u2158","frac56;":"\u215a","frac58;":"\u215d","frac78;":"\u215e","frasl;":"\u2044","frown;":"\u2322","Fscr;":"\u2131","fscr;":"\ud835\udcbb","gacute;":"\u01f5","Gamma;":"\u0393","gamma;":"\u03b3","Gammad;":"\u03dc","gammad;":"\u03dd","gap;":"\u2a86","Gbreve;":"\u011e","gbreve;":"\u011f","Gcedil;":"\u0122","Gcirc;":"\u011c","gcirc;":"\u011d","Gcy;":"\u0413","gcy;":"\u0433","Gdot;":"\u0120","gdot;":"\u0121","gE;":"\u2267","ge;":"\u2265","gEl;":"\u2a8c","gel;":"\u22db","geq;":"\u2265","geqq;":"\u2267","geqslant;":"\u2a7e","ges;":"\u2a7e","gescc;":"\u2aa9","gesdot;":"\u2a80","gesdoto;":"\u2a82","gesdotol;":"\u2a84","gesl;":"\u22db\ufe00","gesles;":"\u2a94","Gfr;":"\ud835\udd0a","gfr;":"\ud835\udd24","Gg;":"\u22d9","gg;":"\u226b","ggg;":"\u22d9","gimel;":"\u2137","GJcy;":"\u0403","gjcy;":"\u0453","gl;":"\u2277","gla;":"\u2aa5","glE;":"\u2a92","glj;":"\u2aa4","gnap;":"\u2a8a","gnapprox;":"\u2a8a","gnE;":"\u2269","gne;":"\u2a88","gneq;":"\u2a88","gneqq;":"\u2269","gnsim;":"\u22e7","Gopf;":"\ud835\udd3e","gopf;":"\ud835\udd58","grave;":"`","GreaterEqual;":"\u2265","GreaterEqualLess;":"\u22db","GreaterFullEqual;":"\u2267","GreaterGreater;":"\u2aa2","GreaterLess;":"\u2277","GreaterSlantEqual;":"\u2a7e","GreaterTilde;":"\u2273","Gscr;":"\ud835\udca2","gscr;":"\u210a","gsim;":"\u2273","gsime;":"\u2a8e","gsiml;":"\u2a90","GT":">","gt":">","GT;":">","Gt;":"\u226b","gt;":">","gtcc;":"\u2aa7","gtcir;":"\u2a7a","gtdot;":"\u22d7","gtlPar;":"\u2995","gtquest;":"\u2a7c","gtrapprox;":"\u2a86","gtrarr;":"\u2978","gtrdot;":"\u22d7","gtreqless;":"\u22db","gtreqqless;":"\u2a8c","gtrless;":"\u2277","gtrsim;":"\u2273","gvertneqq;":"\u2269\ufe00","gvnE;":"\u2269\ufe00","Hacek;":"\u02c7","hairsp;":"\u200a","half;":"\u00bd","hamilt;":"\u210b","HARDcy;":"\u042a","hardcy;":"\u044a","hArr;":"\u21d4","harr;":"\u2194","harrcir;":"\u2948","harrw;":"\u21ad","Hat;":"^","hbar;":"\u210f","Hcirc;":"\u0124","hcirc;":"\u0125","hearts;":"\u2665","heartsuit;":"\u2665","hellip;":"\u2026","hercon;":"\u22b9","Hfr;":"\u210c","hfr;":"\ud835\udd25","HilbertSpace;":"\u210b","hksearow;":"\u2925","hkswarow;":"\u2926","hoarr;":"\u21ff","homtht;":"\u223b","hookleftarrow;":"\u21a9","hookrightarrow;":"\u21aa","Hopf;":"\u210d","hopf;":"\ud835\udd59","horbar;":"\u2015","HorizontalLine;":"\u2500","Hscr;":"\u210b","hscr;":"\ud835\udcbd","hslash;":"\u210f","Hstrok;":"\u0126","hstrok;":"\u0127","HumpDownHump;":"\u224e","HumpEqual;":"\u224f","hybull;":"\u2043","hyphen;":"\u2010","Iacute":"\u00cd","iacute":"\u00ed","Iacute;":"\u00cd","iacute;":"\u00ed","ic;":"\u2063","Icirc":"\u00ce","icirc":"\u00ee","Icirc;":"\u00ce","icirc;":"\u00ee","Icy;":"\u0418","icy;":"\u0438","Idot;":"\u0130","IEcy;":"\u0415","iecy;":"\u0435","iexcl":"\u00a1","iexcl;":"\u00a1","iff;":"\u21d4","Ifr;":"\u2111","ifr;":"\ud835\udd26","Igrave":"\u00cc","igrave":"\u00ec","Igrave;":"\u00cc","igrave;":"\u00ec","ii;":"\u2148","iiiint;":"\u2a0c","iiint;":"\u222d","iinfin;":"\u29dc","iiota;":"\u2129","IJlig;":"\u0132","ijlig;":"\u0133","Im;":"\u2111","Imacr;":"\u012a","imacr;":"\u012b","image;":"\u2111","ImaginaryI;":"\u2148","imagline;":"\u2110","imagpart;":"\u2111","imath;":"\u0131","imof;":"\u22b7","imped;":"\u01b5","Implies;":"\u21d2","in;":"\u2208","incare;":"\u2105","infin;":"\u221e","infintie;":"\u29dd","inodot;":"\u0131","Int;":"\u222c","int;":"\u222b","intcal;":"\u22ba","integers;":"\u2124","Integral;":"\u222b","intercal;":"\u22ba","Intersection;":"\u22c2","intlarhk;":"\u2a17","intprod;":"\u2a3c","InvisibleComma;":"\u2063","InvisibleTimes;":"\u2062","IOcy;":"\u0401","iocy;":"\u0451","Iogon;":"\u012e","iogon;":"\u012f","Iopf;":"\ud835\udd40","iopf;":"\ud835\udd5a","Iota;":"\u0399","iota;":"\u03b9","iprod;":"\u2a3c","iquest":"\u00bf","iquest;":"\u00bf","Iscr;":"\u2110","iscr;":"\ud835\udcbe","isin;":"\u2208","isindot;":"\u22f5","isinE;":"\u22f9","isins;":"\u22f4","isinsv;":"\u22f3","isinv;":"\u2208","it;":"\u2062","Itilde;":"\u0128","itilde;":"\u0129","Iukcy;":"\u0406","iukcy;":"\u0456","Iuml":"\u00cf","iuml":"\u00ef","Iuml;":"\u00cf","iuml;":"\u00ef","Jcirc;":"\u0134","jcirc;":"\u0135","Jcy;":"\u0419","jcy;":"\u0439","Jfr;":"\ud835\udd0d","jfr;":"\ud835\udd27","jmath;":"\u0237","Jopf;":"\ud835\udd41","jopf;":"\ud835\udd5b","Jscr;":"\ud835\udca5","jscr;":"\ud835\udcbf","Jsercy;":"\u0408","jsercy;":"\u0458","Jukcy;":"\u0404","jukcy;":"\u0454","Kappa;":"\u039a","kappa;":"\u03ba","kappav;":"\u03f0","Kcedil;":"\u0136","kcedil;":"\u0137","Kcy;":"\u041a","kcy;":"\u043a","Kfr;":"\ud835\udd0e","kfr;":"\ud835\udd28","kgreen;":"\u0138","KHcy;":"\u0425","khcy;":"\u0445","KJcy;":"\u040c","kjcy;":"\u045c","Kopf;":"\ud835\udd42","kopf;":"\ud835\udd5c","Kscr;":"\ud835\udca6","kscr;":"\ud835\udcc0","lAarr;":"\u21da","Lacute;":"\u0139","lacute;":"\u013a","laemptyv;":"\u29b4","lagran;":"\u2112","Lambda;":"\u039b","lambda;":"\u03bb","Lang;":"\u27ea","lang;":"\u27e8","langd;":"\u2991","langle;":"\u27e8","lap;":"\u2a85","Laplacetrf;":"\u2112","laquo":"\u00ab","laquo;":"\u00ab","Larr;":"\u219e","lArr;":"\u21d0","larr;":"\u2190","larrb;":"\u21e4","larrbfs;":"\u291f","larrfs;":"\u291d","larrhk;":"\u21a9","larrlp;":"\u21ab","larrpl;":"\u2939","larrsim;":"\u2973","larrtl;":"\u21a2","lat;":"\u2aab","lAtail;":"\u291b","latail;":"\u2919","late;":"\u2aad","lates;":"\u2aad\ufe00","lBarr;":"\u290e","lbarr;":"\u290c","lbbrk;":"\u2772","lbrace;":"{","lbrack;":"[","lbrke;":"\u298b","lbrksld;":"\u298f","lbrkslu;":"\u298d","Lcaron;":"\u013d","lcaron;":"\u013e","Lcedil;":"\u013b","lcedil;":"\u013c","lceil;":"\u2308","lcub;":"{","Lcy;":"\u041b","lcy;":"\u043b","ldca;":"\u2936","ldquo;":"\u201c","ldquor;":"\u201e","ldrdhar;":"\u2967","ldrushar;":"\u294b","ldsh;":"\u21b2","lE;":"\u2266","le;":"\u2264","LeftAngleBracket;":"\u27e8","LeftArrow;":"\u2190","Leftarrow;":"\u21d0","leftarrow;":"\u2190","LeftArrowBar;":"\u21e4","LeftArrowRightArrow;":"\u21c6","leftarrowtail;":"\u21a2","LeftCeiling;":"\u2308","LeftDoubleBracket;":"\u27e6","LeftDownTeeVector;":"\u2961","LeftDownVector;":"\u21c3","LeftDownVectorBar;":"\u2959","LeftFloor;":"\u230a","leftharpoondown;":"\u21bd","leftharpoonup;":"\u21bc","leftleftarrows;":"\u21c7","LeftRightArrow;":"\u2194","Leftrightarrow;":"\u21d4","leftrightarrow;":"\u2194","leftrightarrows;":"\u21c6","leftrightharpoons;":"\u21cb","leftrightsquigarrow;":"\u21ad","LeftRightVector;":"\u294e","LeftTee;":"\u22a3","LeftTeeArrow;":"\u21a4","LeftTeeVector;":"\u295a","leftthreetimes;":"\u22cb","LeftTriangle;":"\u22b2","LeftTriangleBar;":"\u29cf","LeftTriangleEqual;":"\u22b4","LeftUpDownVector;":"\u2951","LeftUpTeeVector;":"\u2960","LeftUpVector;":"\u21bf","LeftUpVectorBar;":"\u2958","LeftVector;":"\u21bc","LeftVectorBar;":"\u2952","lEg;":"\u2a8b","leg;":"\u22da","leq;":"\u2264","leqq;":"\u2266","leqslant;":"\u2a7d","les;":"\u2a7d","lescc;":"\u2aa8","lesdot;":"\u2a7f","lesdoto;":"\u2a81","lesdotor;":"\u2a83","lesg;":"\u22da\ufe00","lesges;":"\u2a93","lessapprox;":"\u2a85","lessdot;":"\u22d6","lesseqgtr;":"\u22da","lesseqqgtr;":"\u2a8b","LessEqualGreater;":"\u22da","LessFullEqual;":"\u2266","LessGreater;":"\u2276","lessgtr;":"\u2276","LessLess;":"\u2aa1","lesssim;":"\u2272","LessSlantEqual;":"\u2a7d","LessTilde;":"\u2272","lfisht;":"\u297c","lfloor;":"\u230a","Lfr;":"\ud835\udd0f","lfr;":"\ud835\udd29","lg;":"\u2276","lgE;":"\u2a91","lHar;":"\u2962","lhard;":"\u21bd","lharu;":"\u21bc","lharul;":"\u296a","lhblk;":"\u2584","LJcy;":"\u0409","ljcy;":"\u0459","Ll;":"\u22d8","ll;":"\u226a","llarr;":"\u21c7","llcorner;":"\u231e","Lleftarrow;":"\u21da","llhard;":"\u296b","lltri;":"\u25fa","Lmidot;":"\u013f","lmidot;":"\u0140","lmoust;":"\u23b0","lmoustache;":"\u23b0","lnap;":"\u2a89","lnapprox;":"\u2a89","lnE;":"\u2268","lne;":"\u2a87","lneq;":"\u2a87","lneqq;":"\u2268","lnsim;":"\u22e6","loang;":"\u27ec","loarr;":"\u21fd","lobrk;":"\u27e6","LongLeftArrow;":"\u27f5","Longleftarrow;":"\u27f8","longleftarrow;":"\u27f5","LongLeftRightArrow;":"\u27f7","Longleftrightarrow;":"\u27fa","longleftrightarrow;":"\u27f7","longmapsto;":"\u27fc","LongRightArrow;":"\u27f6","Longrightarrow;":"\u27f9","longrightarrow;":"\u27f6","looparrowleft;":"\u21ab","looparrowright;":"\u21ac","lopar;":"\u2985","Lopf;":"\ud835\udd43","lopf;":"\ud835\udd5d","loplus;":"\u2a2d","lotimes;":"\u2a34","lowast;":"\u2217","lowbar;":"_","LowerLeftArrow;":"\u2199","LowerRightArrow;":"\u2198","loz;":"\u25ca","lozenge;":"\u25ca","lozf;":"\u29eb","lpar;":"(","lparlt;":"\u2993","lrarr;":"\u21c6","lrcorner;":"\u231f","lrhar;":"\u21cb","lrhard;":"\u296d","lrm;":"\u200e","lrtri;":"\u22bf","lsaquo;":"\u2039","Lscr;":"\u2112","lscr;":"\ud835\udcc1","Lsh;":"\u21b0","lsh;":"\u21b0","lsim;":"\u2272","lsime;":"\u2a8d","lsimg;":"\u2a8f","lsqb;":"[","lsquo;":"\u2018","lsquor;":"\u201a","Lstrok;":"\u0141","lstrok;":"\u0142","LT":"<","lt":"<","LT;":"<","Lt;":"\u226a","lt;":"<","ltcc;":"\u2aa6","ltcir;":"\u2a79","ltdot;":"\u22d6","lthree;":"\u22cb","ltimes;":"\u22c9","ltlarr;":"\u2976","ltquest;":"\u2a7b","ltri;":"\u25c3","ltrie;":"\u22b4","ltrif;":"\u25c2","ltrPar;":"\u2996","lurdshar;":"\u294a","luruhar;":"\u2966","lvertneqq;":"\u2268\ufe00","lvnE;":"\u2268\ufe00","macr":"\u00af","macr;":"\u00af","male;":"\u2642","malt;":"\u2720","maltese;":"\u2720","Map;":"\u2905","map;":"\u21a6","mapsto;":"\u21a6","mapstodown;":"\u21a7","mapstoleft;":"\u21a4","mapstoup;":"\u21a5","marker;":"\u25ae","mcomma;":"\u2a29","Mcy;":"\u041c","mcy;":"\u043c","mdash;":"\u2014","mDDot;":"\u223a","measuredangle;":"\u2221","MediumSpace;":"\u205f","Mellintrf;":"\u2133","Mfr;":"\ud835\udd10","mfr;":"\ud835\udd2a","mho;":"\u2127","micro":"\u00b5","micro;":"\u00b5","mid;":"\u2223","midast;":"*","midcir;":"\u2af0","middot":"\u00b7","middot;":"\u00b7","minus;":"\u2212","minusb;":"\u229f","minusd;":"\u2238","minusdu;":"\u2a2a","MinusPlus;":"\u2213","mlcp;":"\u2adb","mldr;":"\u2026","mnplus;":"\u2213","models;":"\u22a7","Mopf;":"\ud835\udd44","mopf;":"\ud835\udd5e","mp;":"\u2213","Mscr;":"\u2133","mscr;":"\ud835\udcc2","mstpos;":"\u223e","Mu;":"\u039c","mu;":"\u03bc","multimap;":"\u22b8","mumap;":"\u22b8","nabla;":"\u2207","Nacute;":"\u0143","nacute;":"\u0144","nang;":"\u2220\u20d2","nap;":"\u2249","napE;":"\u2a70\u0338","napid;":"\u224b\u0338","napos;":"\u0149","napprox;":"\u2249","natur;":"\u266e","natural;":"\u266e","naturals;":"\u2115","nbsp":"\u00a0","nbsp;":"\u00a0","nbump;":"\u224e\u0338","nbumpe;":"\u224f\u0338","ncap;":"\u2a43","Ncaron;":"\u0147","ncaron;":"\u0148","Ncedil;":"\u0145","ncedil;":"\u0146","ncong;":"\u2247","ncongdot;":"\u2a6d\u0338","ncup;":"\u2a42","Ncy;":"\u041d","ncy;":"\u043d","ndash;":"\u2013","ne;":"\u2260","nearhk;":"\u2924","neArr;":"\u21d7","nearr;":"\u2197","nearrow;":"\u2197","nedot;":"\u2250\u0338","NegativeMediumSpace;":"\u200b","NegativeThickSpace;":"\u200b","NegativeThinSpace;":"\u200b","NegativeVeryThinSpace;":"\u200b","nequiv;":"\u2262","nesear;":"\u2928","nesim;":"\u2242\u0338","NestedGreaterGreater;":"\u226b","NestedLessLess;":"\u226a","NewLine;":"\n","nexist;":"\u2204","nexists;":"\u2204","Nfr;":"\ud835\udd11","nfr;":"\ud835\udd2b","ngE;":"\u2267\u0338","nge;":"\u2271","ngeq;":"\u2271","ngeqq;":"\u2267\u0338","ngeqslant;":"\u2a7e\u0338","nges;":"\u2a7e\u0338","nGg;":"\u22d9\u0338","ngsim;":"\u2275","nGt;":"\u226b\u20d2","ngt;":"\u226f","ngtr;":"\u226f","nGtv;":"\u226b\u0338","nhArr;":"\u21ce","nharr;":"\u21ae","nhpar;":"\u2af2","ni;":"\u220b","nis;":"\u22fc","nisd;":"\u22fa","niv;":"\u220b","NJcy;":"\u040a","njcy;":"\u045a","nlArr;":"\u21cd","nlarr;":"\u219a","nldr;":"\u2025","nlE;":"\u2266\u0338","nle;":"\u2270","nLeftarrow;":"\u21cd","nleftarrow;":"\u219a","nLeftrightarrow;":"\u21ce","nleftrightarrow;":"\u21ae","nleq;":"\u2270","nleqq;":"\u2266\u0338","nleqslant;":"\u2a7d\u0338","nles;":"\u2a7d\u0338","nless;":"\u226e","nLl;":"\u22d8\u0338","nlsim;":"\u2274","nLt;":"\u226a\u20d2","nlt;":"\u226e","nltri;":"\u22ea","nltrie;":"\u22ec","nLtv;":"\u226a\u0338","nmid;":"\u2224","NoBreak;":"\u2060","NonBreakingSpace;":"\u00a0","Nopf;":"\u2115","nopf;":"\ud835\udd5f","not":"\u00ac","Not;":"\u2aec","not;":"\u00ac","NotCongruent;":"\u2262","NotCupCap;":"\u226d","NotDoubleVerticalBar;":"\u2226","NotElement;":"\u2209","NotEqual;":"\u2260","NotEqualTilde;":"\u2242\u0338","NotExists;":"\u2204","NotGreater;":"\u226f","NotGreaterEqual;":"\u2271","NotGreaterFullEqual;":"\u2267\u0338","NotGreaterGreater;":"\u226b\u0338","NotGreaterLess;":"\u2279","NotGreaterSlantEqual;":"\u2a7e\u0338","NotGreaterTilde;":"\u2275","NotHumpDownHump;":"\u224e\u0338","NotHumpEqual;":"\u224f\u0338","notin;":"\u2209","notindot;":"\u22f5\u0338","notinE;":"\u22f9\u0338","notinva;":"\u2209","notinvb;":"\u22f7","notinvc;":"\u22f6","NotLeftTriangle;":"\u22ea","NotLeftTriangleBar;":"\u29cf\u0338","NotLeftTriangleEqual;":"\u22ec","NotLess;":"\u226e","NotLessEqual;":"\u2270","NotLessGreater;":"\u2278","NotLessLess;":"\u226a\u0338","NotLessSlantEqual;":"\u2a7d\u0338","NotLessTilde;":"\u2274","NotNestedGreaterGreater;":"\u2aa2\u0338","NotNestedLessLess;":"\u2aa1\u0338","notni;":"\u220c","notniva;":"\u220c","notnivb;":"\u22fe","notnivc;":"\u22fd","NotPrecedes;":"\u2280","NotPrecedesEqual;":"\u2aaf\u0338","NotPrecedesSlantEqual;":"\u22e0","NotReverseElement;":"\u220c","NotRightTriangle;":"\u22eb","NotRightTriangleBar;":"\u29d0\u0338","NotRightTriangleEqual;":"\u22ed","NotSquareSubset;":"\u228f\u0338","NotSquareSubsetEqual;":"\u22e2","NotSquareSuperset;":"\u2290\u0338","NotSquareSupersetEqual;":"\u22e3","NotSubset;":"\u2282\u20d2","NotSubsetEqual;":"\u2288","NotSucceeds;":"\u2281","NotSucceedsEqual;":"\u2ab0\u0338","NotSucceedsSlantEqual;":"\u22e1","NotSucceedsTilde;":"\u227f\u0338","NotSuperset;":"\u2283\u20d2","NotSupersetEqual;":"\u2289","NotTilde;":"\u2241","NotTildeEqual;":"\u2244","NotTildeFullEqual;":"\u2247","NotTildeTilde;":"\u2249","NotVerticalBar;":"\u2224","npar;":"\u2226","nparallel;":"\u2226","nparsl;":"\u2afd\u20e5","npart;":"\u2202\u0338","npolint;":"\u2a14","npr;":"\u2280","nprcue;":"\u22e0","npre;":"\u2aaf\u0338","nprec;":"\u2280","npreceq;":"\u2aaf\u0338","nrArr;":"\u21cf","nrarr;":"\u219b","nrarrc;":"\u2933\u0338","nrarrw;":"\u219d\u0338","nRightarrow;":"\u21cf","nrightarrow;":"\u219b","nrtri;":"\u22eb","nrtrie;":"\u22ed","nsc;":"\u2281","nsccue;":"\u22e1","nsce;":"\u2ab0\u0338","Nscr;":"\ud835\udca9","nscr;":"\ud835\udcc3","nshortmid;":"\u2224","nshortparallel;":"\u2226","nsim;":"\u2241","nsime;":"\u2244","nsimeq;":"\u2244","nsmid;":"\u2224","nspar;":"\u2226","nsqsube;":"\u22e2","nsqsupe;":"\u22e3","nsub;":"\u2284","nsubE;":"\u2ac5\u0338","nsube;":"\u2288","nsubset;":"\u2282\u20d2","nsubseteq;":"\u2288","nsubseteqq;":"\u2ac5\u0338","nsucc;":"\u2281","nsucceq;":"\u2ab0\u0338","nsup;":"\u2285","nsupE;":"\u2ac6\u0338","nsupe;":"\u2289","nsupset;":"\u2283\u20d2","nsupseteq;":"\u2289","nsupseteqq;":"\u2ac6\u0338","ntgl;":"\u2279","Ntilde":"\u00d1","ntilde":"\u00f1","Ntilde;":"\u00d1","ntilde;":"\u00f1","ntlg;":"\u2278","ntriangleleft;":"\u22ea","ntrianglelefteq;":"\u22ec","ntriangleright;":"\u22eb","ntrianglerighteq;":"\u22ed","Nu;":"\u039d","nu;":"\u03bd","num;":"#","numero;":"\u2116","numsp;":"\u2007","nvap;":"\u224d\u20d2","nVDash;":"\u22af","nVdash;":"\u22ae","nvDash;":"\u22ad","nvdash;":"\u22ac","nvge;":"\u2265\u20d2","nvgt;":">\u20d2","nvHarr;":"\u2904","nvinfin;":"\u29de","nvlArr;":"\u2902","nvle;":"\u2264\u20d2","nvlt;":"<\u20d2","nvltrie;":"\u22b4\u20d2","nvrArr;":"\u2903","nvrtrie;":"\u22b5\u20d2","nvsim;":"\u223c\u20d2","nwarhk;":"\u2923","nwArr;":"\u21d6","nwarr;":"\u2196","nwarrow;":"\u2196","nwnear;":"\u2927","Oacute":"\u00d3","oacute":"\u00f3","Oacute;":"\u00d3","oacute;":"\u00f3","oast;":"\u229b","ocir;":"\u229a","Ocirc":"\u00d4","ocirc":"\u00f4","Ocirc;":"\u00d4","ocirc;":"\u00f4","Ocy;":"\u041e","ocy;":"\u043e","odash;":"\u229d","Odblac;":"\u0150","odblac;":"\u0151","odiv;":"\u2a38","odot;":"\u2299","odsold;":"\u29bc","OElig;":"\u0152","oelig;":"\u0153","ofcir;":"\u29bf","Ofr;":"\ud835\udd12","ofr;":"\ud835\udd2c","ogon;":"\u02db","Ograve":"\u00d2","ograve":"\u00f2","Ograve;":"\u00d2","ograve;":"\u00f2","ogt;":"\u29c1","ohbar;":"\u29b5","ohm;":"\u03a9","oint;":"\u222e","olarr;":"\u21ba","olcir;":"\u29be","olcross;":"\u29bb","oline;":"\u203e","olt;":"\u29c0","Omacr;":"\u014c","omacr;":"\u014d","Omega;":"\u03a9","omega;":"\u03c9","Omicron;":"\u039f","omicron;":"\u03bf","omid;":"\u29b6","ominus;":"\u2296","Oopf;":"\ud835\udd46","oopf;":"\ud835\udd60","opar;":"\u29b7","OpenCurlyDoubleQuote;":"\u201c","OpenCurlyQuote;":"\u2018","operp;":"\u29b9","oplus;":"\u2295","Or;":"\u2a54","or;":"\u2228","orarr;":"\u21bb","ord;":"\u2a5d","order;":"\u2134","orderof;":"\u2134","ordf":"\u00aa","ordf;":"\u00aa","ordm":"\u00ba","ordm;":"\u00ba","origof;":"\u22b6","oror;":"\u2a56","orslope;":"\u2a57","orv;":"\u2a5b","oS;":"\u24c8","Oscr;":"\ud835\udcaa","oscr;":"\u2134","Oslash":"\u00d8","oslash":"\u00f8","Oslash;":"\u00d8","oslash;":"\u00f8","osol;":"\u2298","Otilde":"\u00d5","otilde":"\u00f5","Otilde;":"\u00d5","otilde;":"\u00f5","Otimes;":"\u2a37","otimes;":"\u2297","otimesas;":"\u2a36","Ouml":"\u00d6","ouml":"\u00f6","Ouml;":"\u00d6","ouml;":"\u00f6","ovbar;":"\u233d","OverBar;":"\u203e","OverBrace;":"\u23de","OverBracket;":"\u23b4","OverParenthesis;":"\u23dc","par;":"\u2225","para":"\u00b6","para;":"\u00b6","parallel;":"\u2225","parsim;":"\u2af3","parsl;":"\u2afd","part;":"\u2202","PartialD;":"\u2202","Pcy;":"\u041f","pcy;":"\u043f","percnt;":"%","period;":".","permil;":"\u2030","perp;":"\u22a5","pertenk;":"\u2031","Pfr;":"\ud835\udd13","pfr;":"\ud835\udd2d","Phi;":"\u03a6","phi;":"\u03c6","phiv;":"\u03d5","phmmat;":"\u2133","phone;":"\u260e","Pi;":"\u03a0","pi;":"\u03c0","pitchfork;":"\u22d4","piv;":"\u03d6","planck;":"\u210f","planckh;":"\u210e","plankv;":"\u210f","plus;":"+","plusacir;":"\u2a23","plusb;":"\u229e","pluscir;":"\u2a22","plusdo;":"\u2214","plusdu;":"\u2a25","pluse;":"\u2a72","PlusMinus;":"\u00b1","plusmn":"\u00b1","plusmn;":"\u00b1","plussim;":"\u2a26","plustwo;":"\u2a27","pm;":"\u00b1","Poincareplane;":"\u210c","pointint;":"\u2a15","Popf;":"\u2119","popf;":"\ud835\udd61","pound":"\u00a3","pound;":"\u00a3","Pr;":"\u2abb","pr;":"\u227a","prap;":"\u2ab7","prcue;":"\u227c","prE;":"\u2ab3","pre;":"\u2aaf","prec;":"\u227a","precapprox;":"\u2ab7","preccurlyeq;":"\u227c","Precedes;":"\u227a","PrecedesEqual;":"\u2aaf","PrecedesSlantEqual;":"\u227c","PrecedesTilde;":"\u227e","preceq;":"\u2aaf","precnapprox;":"\u2ab9","precneqq;":"\u2ab5","precnsim;":"\u22e8","precsim;":"\u227e","Prime;":"\u2033","prime;":"\u2032","primes;":"\u2119","prnap;":"\u2ab9","prnE;":"\u2ab5","prnsim;":"\u22e8","prod;":"\u220f","Product;":"\u220f","profalar;":"\u232e","profline;":"\u2312","profsurf;":"\u2313","prop;":"\u221d","Proportion;":"\u2237","Proportional;":"\u221d","propto;":"\u221d","prsim;":"\u227e","prurel;":"\u22b0","Pscr;":"\ud835\udcab","pscr;":"\ud835\udcc5","Psi;":"\u03a8","psi;":"\u03c8","puncsp;":"\u2008","Qfr;":"\ud835\udd14","qfr;":"\ud835\udd2e","qint;":"\u2a0c","Qopf;":"\u211a","qopf;":"\ud835\udd62","qprime;":"\u2057","Qscr;":"\ud835\udcac","qscr;":"\ud835\udcc6","quaternions;":"\u210d","quatint;":"\u2a16","quest;":"?","questeq;":"\u225f","QUOT":"\"","quot":"\"","QUOT;":"\"","quot;":"\"","rAarr;":"\u21db","race;":"\u223d\u0331","Racute;":"\u0154","racute;":"\u0155","radic;":"\u221a","raemptyv;":"\u29b3","Rang;":"\u27eb","rang;":"\u27e9","rangd;":"\u2992","range;":"\u29a5","rangle;":"\u27e9","raquo":"\u00bb","raquo;":"\u00bb","Rarr;":"\u21a0","rArr;":"\u21d2","rarr;":"\u2192","rarrap;":"\u2975","rarrb;":"\u21e5","rarrbfs;":"\u2920","rarrc;":"\u2933","rarrfs;":"\u291e","rarrhk;":"\u21aa","rarrlp;":"\u21ac","rarrpl;":"\u2945","rarrsim;":"\u2974","Rarrtl;":"\u2916","rarrtl;":"\u21a3","rarrw;":"\u219d","rAtail;":"\u291c","ratail;":"\u291a","ratio;":"\u2236","rationals;":"\u211a","RBarr;":"\u2910","rBarr;":"\u290f","rbarr;":"\u290d","rbbrk;":"\u2773","rbrace;":"}","rbrack;":"]","rbrke;":"\u298c","rbrksld;":"\u298e","rbrkslu;":"\u2990","Rcaron;":"\u0158","rcaron;":"\u0159","Rcedil;":"\u0156","rcedil;":"\u0157","rceil;":"\u2309","rcub;":"}","Rcy;":"\u0420","rcy;":"\u0440","rdca;":"\u2937","rdldhar;":"\u2969","rdquo;":"\u201d","rdquor;":"\u201d","rdsh;":"\u21b3","Re;":"\u211c","real;":"\u211c","realine;":"\u211b","realpart;":"\u211c","reals;":"\u211d","rect;":"\u25ad","REG":"\u00ae","reg":"\u00ae","REG;":"\u00ae","reg;":"\u00ae","ReverseElement;":"\u220b","ReverseEquilibrium;":"\u21cb","ReverseUpEquilibrium;":"\u296f","rfisht;":"\u297d","rfloor;":"\u230b","Rfr;":"\u211c","rfr;":"\ud835\udd2f","rHar;":"\u2964","rhard;":"\u21c1","rharu;":"\u21c0","rharul;":"\u296c","Rho;":"\u03a1","rho;":"\u03c1","rhov;":"\u03f1","RightAngleBracket;":"\u27e9","RightArrow;":"\u2192","Rightarrow;":"\u21d2","rightarrow;":"\u2192","RightArrowBar;":"\u21e5","RightArrowLeftArrow;":"\u21c4","rightarrowtail;":"\u21a3","RightCeiling;":"\u2309","RightDoubleBracket;":"\u27e7","RightDownTeeVector;":"\u295d","RightDownVector;":"\u21c2","RightDownVectorBar;":"\u2955","RightFloor;":"\u230b","rightharpoondown;":"\u21c1","rightharpoonup;":"\u21c0","rightleftarrows;":"\u21c4","rightleftharpoons;":"\u21cc","rightrightarrows;":"\u21c9","rightsquigarrow;":"\u219d","RightTee;":"\u22a2","RightTeeArrow;":"\u21a6","RightTeeVector;":"\u295b","rightthreetimes;":"\u22cc","RightTriangle;":"\u22b3","RightTriangleBar;":"\u29d0","RightTriangleEqual;":"\u22b5","RightUpDownVector;":"\u294f","RightUpTeeVector;":"\u295c","RightUpVector;":"\u21be","RightUpVectorBar;":"\u2954","RightVector;":"\u21c0","RightVectorBar;":"\u2953","ring;":"\u02da","risingdotseq;":"\u2253","rlarr;":"\u21c4","rlhar;":"\u21cc","rlm;":"\u200f","rmoust;":"\u23b1","rmoustache;":"\u23b1","rnmid;":"\u2aee","roang;":"\u27ed","roarr;":"\u21fe","robrk;":"\u27e7","ropar;":"\u2986","Ropf;":"\u211d","ropf;":"\ud835\udd63","roplus;":"\u2a2e","rotimes;":"\u2a35","RoundImplies;":"\u2970","rpar;":")","rpargt;":"\u2994","rppolint;":"\u2a12","rrarr;":"\u21c9","Rrightarrow;":"\u21db","rsaquo;":"\u203a","Rscr;":"\u211b","rscr;":"\ud835\udcc7","Rsh;":"\u21b1","rsh;":"\u21b1","rsqb;":"]","rsquo;":"\u2019","rsquor;":"\u2019","rthree;":"\u22cc","rtimes;":"\u22ca","rtri;":"\u25b9","rtrie;":"\u22b5","rtrif;":"\u25b8","rtriltri;":"\u29ce","RuleDelayed;":"\u29f4","ruluhar;":"\u2968","rx;":"\u211e","Sacute;":"\u015a","sacute;":"\u015b","sbquo;":"\u201a","Sc;":"\u2abc","sc;":"\u227b","scap;":"\u2ab8","Scaron;":"\u0160","scaron;":"\u0161","sccue;":"\u227d","scE;":"\u2ab4","sce;":"\u2ab0","Scedil;":"\u015e","scedil;":"\u015f","Scirc;":"\u015c","scirc;":"\u015d","scnap;":"\u2aba","scnE;":"\u2ab6","scnsim;":"\u22e9","scpolint;":"\u2a13","scsim;":"\u227f","Scy;":"\u0421","scy;":"\u0441","sdot;":"\u22c5","sdotb;":"\u22a1","sdote;":"\u2a66","searhk;":"\u2925","seArr;":"\u21d8","searr;":"\u2198","searrow;":"\u2198","sect":"\u00a7","sect;":"\u00a7","semi;":";","seswar;":"\u2929","setminus;":"\u2216","setmn;":"\u2216","sext;":"\u2736","Sfr;":"\ud835\udd16","sfr;":"\ud835\udd30","sfrown;":"\u2322","sharp;":"\u266f","SHCHcy;":"\u0429","shchcy;":"\u0449","SHcy;":"\u0428","shcy;":"\u0448","ShortDownArrow;":"\u2193","ShortLeftArrow;":"\u2190","shortmid;":"\u2223","shortparallel;":"\u2225","ShortRightArrow;":"\u2192","ShortUpArrow;":"\u2191","shy":"\u00ad","shy;":"\u00ad","Sigma;":"\u03a3","sigma;":"\u03c3","sigmaf;":"\u03c2","sigmav;":"\u03c2","sim;":"\u223c","simdot;":"\u2a6a","sime;":"\u2243","simeq;":"\u2243","simg;":"\u2a9e","simgE;":"\u2aa0","siml;":"\u2a9d","simlE;":"\u2a9f","simne;":"\u2246","simplus;":"\u2a24","simrarr;":"\u2972","slarr;":"\u2190","SmallCircle;":"\u2218","smallsetminus;":"\u2216","smashp;":"\u2a33","smeparsl;":"\u29e4","smid;":"\u2223","smile;":"\u2323","smt;":"\u2aaa","smte;":"\u2aac","smtes;":"\u2aac\ufe00","SOFTcy;":"\u042c","softcy;":"\u044c","sol;":"/","solb;":"\u29c4","solbar;":"\u233f","Sopf;":"\ud835\udd4a","sopf;":"\ud835\udd64","spades;":"\u2660","spadesuit;":"\u2660","spar;":"\u2225","sqcap;":"\u2293","sqcaps;":"\u2293\ufe00","sqcup;":"\u2294","sqcups;":"\u2294\ufe00","Sqrt;":"\u221a","sqsub;":"\u228f","sqsube;":"\u2291","sqsubset;":"\u228f","sqsubseteq;":"\u2291","sqsup;":"\u2290","sqsupe;":"\u2292","sqsupset;":"\u2290","sqsupseteq;":"\u2292","squ;":"\u25a1","Square;":"\u25a1","square;":"\u25a1","SquareIntersection;":"\u2293","SquareSubset;":"\u228f","SquareSubsetEqual;":"\u2291","SquareSuperset;":"\u2290","SquareSupersetEqual;":"\u2292","SquareUnion;":"\u2294","squarf;":"\u25aa","squf;":"\u25aa","srarr;":"\u2192","Sscr;":"\ud835\udcae","sscr;":"\ud835\udcc8","ssetmn;":"\u2216","ssmile;":"\u2323","sstarf;":"\u22c6","Star;":"\u22c6","star;":"\u2606","starf;":"\u2605","straightepsilon;":"\u03f5","straightphi;":"\u03d5","strns;":"\u00af","Sub;":"\u22d0","sub;":"\u2282","subdot;":"\u2abd","subE;":"\u2ac5","sube;":"\u2286","subedot;":"\u2ac3","submult;":"\u2ac1","subnE;":"\u2acb","subne;":"\u228a","subplus;":"\u2abf","subrarr;":"\u2979","Subset;":"\u22d0","subset;":"\u2282","subseteq;":"\u2286","subseteqq;":"\u2ac5","SubsetEqual;":"\u2286","subsetneq;":"\u228a","subsetneqq;":"\u2acb","subsim;":"\u2ac7","subsub;":"\u2ad5","subsup;":"\u2ad3","succ;":"\u227b","succapprox;":"\u2ab8","succcurlyeq;":"\u227d","Succeeds;":"\u227b","SucceedsEqual;":"\u2ab0","SucceedsSlantEqual;":"\u227d","SucceedsTilde;":"\u227f","succeq;":"\u2ab0","succnapprox;":"\u2aba","succneqq;":"\u2ab6","succnsim;":"\u22e9","succsim;":"\u227f","SuchThat;":"\u220b","Sum;":"\u2211","sum;":"\u2211","sung;":"\u266a","sup1":"\u00b9","sup1;":"\u00b9","sup2":"\u00b2","sup2;":"\u00b2","sup3":"\u00b3","sup3;":"\u00b3","Sup;":"\u22d1","sup;":"\u2283","supdot;":"\u2abe","supdsub;":"\u2ad8","supE;":"\u2ac6","supe;":"\u2287","supedot;":"\u2ac4","Superset;":"\u2283","SupersetEqual;":"\u2287","suphsol;":"\u27c9","suphsub;":"\u2ad7","suplarr;":"\u297b","supmult;":"\u2ac2","supnE;":"\u2acc","supne;":"\u228b","supplus;":"\u2ac0","Supset;":"\u22d1","supset;":"\u2283","supseteq;":"\u2287","supseteqq;":"\u2ac6","supsetneq;":"\u228b","supsetneqq;":"\u2acc","supsim;":"\u2ac8","supsub;":"\u2ad4","supsup;":"\u2ad6","swarhk;":"\u2926","swArr;":"\u21d9","swarr;":"\u2199","swarrow;":"\u2199","swnwar;":"\u292a","szlig":"\u00df","szlig;":"\u00df","Tab;":"\t","target;":"\u2316","Tau;":"\u03a4","tau;":"\u03c4","tbrk;":"\u23b4","Tcaron;":"\u0164","tcaron;":"\u0165","Tcedil;":"\u0162","tcedil;":"\u0163","Tcy;":"\u0422","tcy;":"\u0442","tdot;":"\u20db","telrec;":"\u2315","Tfr;":"\ud835\udd17","tfr;":"\ud835\udd31","there4;":"\u2234","Therefore;":"\u2234","therefore;":"\u2234","Theta;":"\u0398","theta;":"\u03b8","thetasym;":"\u03d1","thetav;":"\u03d1","thickapprox;":"\u2248","thicksim;":"\u223c","ThickSpace;":"\u205f\u200a","thinsp;":"\u2009","ThinSpace;":"\u2009","thkap;":"\u2248","thksim;":"\u223c","THORN":"\u00de","thorn":"\u00fe","THORN;":"\u00de","thorn;":"\u00fe","Tilde;":"\u223c","tilde;":"\u02dc","TildeEqual;":"\u2243","TildeFullEqual;":"\u2245","TildeTilde;":"\u2248","times":"\u00d7","times;":"\u00d7","timesb;":"\u22a0","timesbar;":"\u2a31","timesd;":"\u2a30","tint;":"\u222d","toea;":"\u2928","top;":"\u22a4","topbot;":"\u2336","topcir;":"\u2af1","Topf;":"\ud835\udd4b","topf;":"\ud835\udd65","topfork;":"\u2ada","tosa;":"\u2929","tprime;":"\u2034","TRADE;":"\u2122","trade;":"\u2122","triangle;":"\u25b5","triangledown;":"\u25bf","triangleleft;":"\u25c3","trianglelefteq;":"\u22b4","triangleq;":"\u225c","triangleright;":"\u25b9","trianglerighteq;":"\u22b5","tridot;":"\u25ec","trie;":"\u225c","triminus;":"\u2a3a","TripleDot;":"\u20db","triplus;":"\u2a39","trisb;":"\u29cd","tritime;":"\u2a3b","trpezium;":"\u23e2","Tscr;":"\ud835\udcaf","tscr;":"\ud835\udcc9","TScy;":"\u0426","tscy;":"\u0446","TSHcy;":"\u040b","tshcy;":"\u045b","Tstrok;":"\u0166","tstrok;":"\u0167","twixt;":"\u226c","twoheadleftarrow;":"\u219e","twoheadrightarrow;":"\u21a0","Uacute":"\u00da","uacute":"\u00fa","Uacute;":"\u00da","uacute;":"\u00fa","Uarr;":"\u219f","uArr;":"\u21d1","uarr;":"\u2191","Uarrocir;":"\u2949","Ubrcy;":"\u040e","ubrcy;":"\u045e","Ubreve;":"\u016c","ubreve;":"\u016d","Ucirc":"\u00db","ucirc":"\u00fb","Ucirc;":"\u00db","ucirc;":"\u00fb","Ucy;":"\u0423","ucy;":"\u0443","udarr;":"\u21c5","Udblac;":"\u0170","udblac;":"\u0171","udhar;":"\u296e","ufisht;":"\u297e","Ufr;":"\ud835\udd18","ufr;":"\ud835\udd32","Ugrave":"\u00d9","ugrave":"\u00f9","Ugrave;":"\u00d9","ugrave;":"\u00f9","uHar;":"\u2963","uharl;":"\u21bf","uharr;":"\u21be","uhblk;":"\u2580","ulcorn;":"\u231c","ulcorner;":"\u231c","ulcrop;":"\u230f","ultri;":"\u25f8","Umacr;":"\u016a","umacr;":"\u016b","uml":"\u00a8","uml;":"\u00a8","UnderBar;":"_","UnderBrace;":"\u23df","UnderBracket;":"\u23b5","UnderParenthesis;":"\u23dd","Union;":"\u22c3","UnionPlus;":"\u228e","Uogon;":"\u0172","uogon;":"\u0173","Uopf;":"\ud835\udd4c","uopf;":"\ud835\udd66","UpArrow;":"\u2191","Uparrow;":"\u21d1","uparrow;":"\u2191","UpArrowBar;":"\u2912","UpArrowDownArrow;":"\u21c5","UpDownArrow;":"\u2195","Updownarrow;":"\u21d5","updownarrow;":"\u2195","UpEquilibrium;":"\u296e","upharpoonleft;":"\u21bf","upharpoonright;":"\u21be","uplus;":"\u228e","UpperLeftArrow;":"\u2196","UpperRightArrow;":"\u2197","Upsi;":"\u03d2","upsi;":"\u03c5","upsih;":"\u03d2","Upsilon;":"\u03a5","upsilon;":"\u03c5","UpTee;":"\u22a5","UpTeeArrow;":"\u21a5","upuparrows;":"\u21c8","urcorn;":"\u231d","urcorner;":"\u231d","urcrop;":"\u230e","Uring;":"\u016e","uring;":"\u016f","urtri;":"\u25f9","Uscr;":"\ud835\udcb0","uscr;":"\ud835\udcca","utdot;":"\u22f0","Utilde;":"\u0168","utilde;":"\u0169","utri;":"\u25b5","utrif;":"\u25b4","uuarr;":"\u21c8","Uuml":"\u00dc","uuml":"\u00fc","Uuml;":"\u00dc","uuml;":"\u00fc","uwangle;":"\u29a7","vangrt;":"\u299c","varepsilon;":"\u03f5","varkappa;":"\u03f0","varnothing;":"\u2205","varphi;":"\u03d5","varpi;":"\u03d6","varpropto;":"\u221d","vArr;":"\u21d5","varr;":"\u2195","varrho;":"\u03f1","varsigma;":"\u03c2","varsubsetneq;":"\u228a\ufe00","varsubsetneqq;":"\u2acb\ufe00","varsupsetneq;":"\u228b\ufe00","varsupsetneqq;":"\u2acc\ufe00","vartheta;":"\u03d1","vartriangleleft;":"\u22b2","vartriangleright;":"\u22b3","Vbar;":"\u2aeb","vBar;":"\u2ae8","vBarv;":"\u2ae9","Vcy;":"\u0412","vcy;":"\u0432","VDash;":"\u22ab","Vdash;":"\u22a9","vDash;":"\u22a8","vdash;":"\u22a2","Vdashl;":"\u2ae6","Vee;":"\u22c1","vee;":"\u2228","veebar;":"\u22bb","veeeq;":"\u225a","vellip;":"\u22ee","Verbar;":"\u2016","verbar;":"|","Vert;":"\u2016","vert;":"|","VerticalBar;":"\u2223","VerticalLine;":"|","VerticalSeparator;":"\u2758","VerticalTilde;":"\u2240","VeryThinSpace;":"\u200a","Vfr;":"\ud835\udd19","vfr;":"\ud835\udd33","vltri;":"\u22b2","vnsub;":"\u2282\u20d2","vnsup;":"\u2283\u20d2","Vopf;":"\ud835\udd4d","vopf;":"\ud835\udd67","vprop;":"\u221d","vrtri;":"\u22b3","Vscr;":"\ud835\udcb1","vscr;":"\ud835\udccb","vsubnE;":"\u2acb\ufe00","vsubne;":"\u228a\ufe00","vsupnE;":"\u2acc\ufe00","vsupne;":"\u228b\ufe00","Vvdash;":"\u22aa","vzigzag;":"\u299a","Wcirc;":"\u0174","wcirc;":"\u0175","wedbar;":"\u2a5f","Wedge;":"\u22c0","wedge;":"\u2227","wedgeq;":"\u2259","weierp;":"\u2118","Wfr;":"\ud835\udd1a","wfr;":"\ud835\udd34","Wopf;":"\ud835\udd4e","wopf;":"\ud835\udd68","wp;":"\u2118","wr;":"\u2240","wreath;":"\u2240","Wscr;":"\ud835\udcb2","wscr;":"\ud835\udccc","xcap;":"\u22c2","xcirc;":"\u25ef","xcup;":"\u22c3","xdtri;":"\u25bd","Xfr;":"\ud835\udd1b","xfr;":"\ud835\udd35","xhArr;":"\u27fa","xharr;":"\u27f7","Xi;":"\u039e","xi;":"\u03be","xlArr;":"\u27f8","xlarr;":"\u27f5","xmap;":"\u27fc","xnis;":"\u22fb","xodot;":"\u2a00","Xopf;":"\ud835\udd4f","xopf;":"\ud835\udd69","xoplus;":"\u2a01","xotime;":"\u2a02","xrArr;":"\u27f9","xrarr;":"\u27f6","Xscr;":"\ud835\udcb3","xscr;":"\ud835\udccd","xsqcup;":"\u2a06","xuplus;":"\u2a04","xutri;":"\u25b3","xvee;":"\u22c1","xwedge;":"\u22c0","Yacute":"\u00dd","yacute":"\u00fd","Yacute;":"\u00dd","yacute;":"\u00fd","YAcy;":"\u042f","yacy;":"\u044f","Ycirc;":"\u0176","ycirc;":"\u0177","Ycy;":"\u042b","ycy;":"\u044b","yen":"\u00a5","yen;":"\u00a5","Yfr;":"\ud835\udd1c","yfr;":"\ud835\udd36","YIcy;":"\u0407","yicy;":"\u0457","Yopf;":"\ud835\udd50","yopf;":"\ud835\udd6a","Yscr;":"\ud835\udcb4","yscr;":"\ud835\udcce","YUcy;":"\u042e","yucy;":"\u044e","yuml":"\u00ff","Yuml;":"\u0178","yuml;":"\u00ff","Zacute;":"\u0179","zacute;":"\u017a","Zcaron;":"\u017d","zcaron;":"\u017e","Zcy;":"\u0417","zcy;":"\u0437","Zdot;":"\u017b","zdot;":"\u017c","zeetrf;":"\u2128","ZeroWidthSpace;":"\u200b","Zeta;":"\u0396","zeta;":"\u03b6","Zfr;":"\u2128","zfr;":"\ud835\udd37","ZHcy;":"\u0416","zhcy;":"\u0436","zigrarr;":"\u21dd","Zopf;":"\u2124","zopf;":"\ud835\udd6b","Zscr;":"\ud835\udcb5","zscr;":"\ud835\udccf","zwj;":"\u200d","zwnj;":"\u200c"};
+const controlMap={"128": 8364, "130": 8218, "131": 402, "132": 8222, "133": 8230, "134": 8224, "135": 8225, "136": 710, "137": 8240, "138": 352, "139": 8249, "140": 338, "142": 381, "145": 8216, "146": 8217, "147": 8220, "148": 8221, "149": 8226, "150": 8211, "151": 8212, "152": 732, "153": 8482, "154": 353, "155": 8250, "156": 339, "158": 382, "159": 376};
+// The browser receives only allowlisted element names, integer markers and escaped text.
+// Original attributes exist only in a namespace-free XML document with no browsing context.
+const clean=s=>String(s??'').replace(/\s+/g,' ').trim();
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const all=(node,selector)=>Array.from(node.querySelectorAll(selector));
+const attr=(n,k)=>n?.getAttribute(k)??'';
+const tag=n=>n?.localName||'';
+const safeNames=new Set('html head body title meta link base script style template main article section aside nav header footer address h1 h2 h3 h4 h5 h6 div p ul ol li dl dt dd table caption colgroup col thead tbody tfoot tr th td a span b strong i em small time cite q blockquote pre code figure figcaption img br hr input button label select option optgroup textarea fieldset legend form details summary picture source video audio track area map abbr sub sup ins del mark kbd samp var data ruby rt rp bdi bdo wbr noscript'.split(' '));
+const excluded='script,style,template,noscript,svg,math,iframe,object,embed,canvas';
+const headSel='h1,h2,h3,h4,h5,h6';
+const nonContent=excluded+',head,[hidden],[aria-hidden="true"]';
+// Named references come from the build-time HTML5 table. Decode once, in context.
+function decode(s,inAttribute=false){
+ if(!s.includes('&'))return s;
+ return s.replace(/&(?:#(?:[xX][0-9a-fA-F]+|[0-9]+);?|[A-Za-z][A-Za-z0-9]{0,31};?)/g,(match,offset)=>{
+  const key=match.slice(1);
+  if(key[0]==='#'){
+   const hex=key[1]?.toLowerCase()==='x',n=parseInt(key.slice(hex?2:1),hex?16:10);
+   if(!n||n>0x10ffff||(n>=0xd800&&n<=0xdfff))return '�';
+   return String.fromCodePoint(controlMap[n]||n);
+  }
+  for(let end=key.length;end>0;end--){
+   const name=key.slice(0,end);if(!Object.hasOwn(entityMap,name))continue;
+   if(inAttribute&&!name.endsWith(';')&&/[A-Za-z0-9=]/.test(s[offset+1+end]||''))return match;
+   return entityMap[name]+key.slice(end);
+  }
+  return match;
+ });
+}
+function tokenizeSource(source){
+ if(source.length>8000000)throw Error('소스가 800만 자를 넘습니다. 단일 페이지의 출력 HTML을 입력해 주세요.');
+ const records=[], tokens=[], markup=[], lines=[0];
+ for(let i=0;i<source.length;i++)if(source[i]==='\n')lines.push(i+1);
+ function line(offset){let lo=0,hi=lines.length;while(lo+1<hi){let m=(lo+hi)>>1;if(lines[m]<=offset)lo=m;else hi=m}return lo+1}
+ const substitutes=new Map();
+ function safeTag(name){if(safeNames.has(name))return name;if(!substitutes.has(name))substitutes.set(name,'x-node-'+substitutes.size);return substitutes.get(name)}
+ const scan=/<(?:!--|!doctype\b|[!?]|\/?[a-z][^\s/>\x00]*)/ig;
+ const raw=/^(script|style|title|textarea|iframe|xmp|noembed|noframes|plaintext|noscript)$/;
+ let pos=0,zone='문서',templateDepth=0,foreign=0,m;
+ const textPart=s=>markup.push(esc(decode(s)));
+ while((m=scan.exec(source))){
+  textPart(source.slice(pos,m.index));
+  const start=m.index, lead=m[0].toLowerCase();
+  if(lead==='<!--'){const close=/--!?>/g;close.lastIndex=scan.lastIndex;const hit=close.exec(source);pos=scan.lastIndex=hit?close.lastIndex:source.length;continue}
+  let end=scan.lastIndex,quote='';
+  for(;end<source.length;end++){const c=source[end];if(quote){if(c===quote)quote=''}else if(c==='"'||c==="'")quote=c;else if(c==='>')break}
+  pos=scan.lastIndex=Math.min(source.length,end+1);
+  const literal=source.slice(start,pos);
+  if(lead.startsWith('<!')||lead.startsWith('<?')){if(/^<!doctype\s+html\b/i.test(literal)&&!templateDepth&&!foreign)tokens.push({name:'!doctype',line:line(start),literal,zone});continue}
+  const closing=lead.startsWith('</'),name=lead.slice(closing?2:1),safe=safeTag(name);
+  const attrs=Object.create(null),attrPattern=/([^\s=/><]+)(?:\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+)))?/g;
+  const rest=literal.slice(m[0].length,-1);let a;
+  while((a=attrPattern.exec(rest))){let k=a[1].toLowerCase();if(!(k in attrs))attrs[k]=decode(a[2]??a[3]??a[4]??'',true)}
+  const rec={name,closing,line:line(start),literal,zone,attrs,start};
+  if(!templateDepth&&!foreign)tokens.push(rec);
+  if(!templateDepth&&!foreign && (name==='head'||name==='body'))zone=closing?'문서':name;
+  const inForeign=foreign>0;
+  if(name==='template')templateDepth=Math.max(0,templateDepth+(closing?-1:1));
+  if(/^(svg|math)$/.test(name))foreign=Math.max(0,foreign+(closing?-1:1));
+  if(closing){markup.push('</'+safe+'>');continue}
+  if(records.length>=100000)throw Error('요소가 10만 개를 초과해 분석을 중단했습니다.');
+  const id=records.push(rec)-1;
+  markup.push('<'+safe+' data-i="'+id+'">');
+  if(raw.test(name)){
+   const stop=new RegExp('</'+name+'(?=[\\s/>])[^>]*>','ig');stop.lastIndex=pos;
+   const match=name==='plaintext'?null:stop.exec(source);rec.raw=source.slice(pos,match?match.index:source.length);
+   markup.push('</'+safe+'>');pos=scan.lastIndex=match?stop.lastIndex:source.length;
+  }else if(['embed','param','frame','basefont','bgsound','keygen'].includes(name)){markup.push('</'+safe+'>')}else if((inForeign||name==='svg'||name==='math')&&/\/\s*>$/.test(literal)){if(name==='svg'||name==='math')foreign=Math.max(0,foreign-1);markup.push('</'+safe+'>')}
+ }
+ textPart(source.slice(pos));
+ return {skeleton:markup.join(''),records,tokens};
+}
+function parseSource(source){
+ const {skeleton,records,tokens}=tokenizeSource(source), map=new WeakMap();
+ const normalized=new DOMParser().parseFromString(skeleton,'text/html');
+ const doc=document.implementation.createDocument(null,'');
+ function copy(n,parent){if(n.nodeType===3){parent.appendChild(doc.createTextNode(n.data));return}if(n.nodeType!==1)return;
+  const rec=n.hasAttribute('data-i')?records[Number(n.getAttribute('data-i'))]:null;
+  let el;try{el=doc.createElement(rec?.name||n.localName)}catch{el=doc.createElement('unknown')}
+  parent.appendChild(el);
+  if(rec){map.set(el,rec);for(const [k,v] of Object.entries(rec.attrs)){try{el.setAttribute(k,v)}catch{/* Non-XML-compatible HTML attributes remain in source evidence. */}}}
+  if(rec?.raw!==undefined){el.textContent=/^(title|textarea)$/.test(rec.name)?decode(rec.raw):rec.raw}
+  else for(const ch of n.childNodes)copy(ch,el);
+ }
+ copy(normalized.documentElement,doc);
+ return {doc,tokens,records,map,source};
+}
+function evidence(ctx,n){const r=ctx.map.get(n)||n;
+ if(r?.literal)return {location:'원본 '+r.line+'행 · '+r.name,original:r.literal+(r.raw!==undefined&&!['script','style'].includes(r.name)?r.raw:'')};
+ return {location:'파싱 후 생성 요소',original:''};
+}
+function visibleText(node,skip=nonContent){if(!node)return '';const chunks=[];
+ function visit(n){if(n.nodeType===3){chunks.push(n.data);return}if(n.nodeType!==1||n.matches(skip))return;
+ let block=/^(p|div|section|article|h[1-6]|li|tr|td|th|dt|dd|br|address|header|footer|nav|main|aside|blockquote|summary)$/.test(tag(n));
+ if(block)chunks.push(' ');for(const c of n.childNodes)visit(c);if(block)chunks.push(' ')}
+ visit(node);return clean(chunks.join(''))}
+const urlOf=(s,base)=>{if(!s||/\s/.test(s))return '';try{let u=new URL(s,base||undefined);return /^https?:$/.test(u.protocol)?u.href:''}catch{return ''}};
+
+// Coverage is evidence discovery. A keyword hit never certifies completeness.
+const coverageTypes={
+ '홈페이지 메인':['브랜드 및 기관명','주요 서비스','기관 소개','연락처','주요 페이지 연결'],
+ '기업 소개':['기업 개요','주요 사업','연혁','연락처','위치'],
+ '질환 소개':['질환 정의','주요 증상','발생 원인','진단 방법','치료 방법','주의사항','참고자료','의료진 검수 정보'],
+ '시술 소개':['시술 정의','시술 원리','시술 대상','진행 과정','주의사항','부작용 및 제한사항 관련 안내'],
+ '의료진 소개':['의료진 이름','자격 및 전문 분야','경력','소속 기관'],
+ '칼럼':['제목','작성자','작성일','본문','참고자료'],'FAQ':['질문','답변','질문과 답변의 구조적 연결'],
+ '일반 페이지':['제목','주요 본문','정보 구조','관련 링크']
+};
+const patterns={
+ '기관명':/의원|병원|주식회사|㈜|재단|법인|클리닉|clinic|hospital|company/i,'주소':/주소|소재지|[가-힣]+(?:로|길)\s*\d|address/i,
+ '전화번호':/(?:\+82[\s-]?)?0?\d{1,3}[)\s.-]+\d{3,4}[\s.-]+\d{4}|\b1[568]\d{2}-\d{4}/,'이메일':/[\w.+-]+@[\w.-]+\.[a-z]{2,}/i,
+ '작성자':/작성자|글쓴이|기고|저자|written by|author/i,'전문가 정보':/전문의|의학박사|대표원장|교수|specialist|physician/i,
+ '작성일':/작성일|게시일|등록일|발행일|published/i,'수정일':/수정일|최종\s*수정|updated|modified/i,'참고자료':/출처|참고\s*(문헌|자료)|reference|source:/i,
+ '주요 서비스':/서비스|진료\s*(과목|분야)|제품|service/i,'기관 소개':/소개|인사말|about/i,'기업 개요':/개요|기업\s*소개|회사\s*소개|about/i,
+ '주요 사업':/사업|제품|business/i,'연혁':/연혁|발자취|설립|history/i,'위치':/오시는\s*길|위치|주소|location/i,
+ '정의':/정의|이란|란\s*[?？]|(?:말|뜻)합니다|가리킵니다|질환입니다|시술입니다|defined as|refers to/i,
+ '주요 증상':/증상|징후|symptom/i,'발생 원인':/원인|유발|위험\s*요인|cause/i,'진단 방법':/진단|검사\s*방법|diagnos/i,'치료 방법':/치료|치료법|treatment/i,
+ '주의사항':/주의\s*사항|유의\s*사항|주의할|precaution/i,'의료진 검수 정보':/의학\s*감수|의료진\s*(감수|검수)|감수자|reviewed by/i,
+ '시술 원리':/원리|작용\s*기전|mechanism/i,'시술 대상':/대상|적응증|candidate/i,'진행 과정':/과정|절차|진행\s*단계|procedure/i,
+ '부작용 및 제한사항 관련 안내':/부작용|제한\s*사항|금기|합병증|side effect/i,'경력':/경력|약력|역임|career/i,
+ '소속 기관':/소속|근무|affiliation/i,'의료진 이름':/[가-힣]{2,4}\s*(원장|교수|전문의)|(?:원장|전문의)\s*[가-힣]{2,4}|Dr\.\s*\w+/i,
+ '질문':/[?？]\s*$|^(?:Q[. :]|질문)|인가요|하나요/i,'답변':/^(?:A[. :]|답변)/i
+};
+const aliases={'브랜드 및 기관명':'기관명','연락처':'전화번호','질환 정의':'정의','시술 정의':'정의','자격 및 전문 분야':'전문가 정보'};
+const infoSelectors={'기관명':'[itemprop="legalName"],[itemtype*="Organization"] [itemprop="name"]','주소':'address,[itemprop="streetAddress"]','전화번호':'a[href^="tel:"],[itemprop="telephone"]','이메일':'a[href^="mailto:"]','작성자':'[rel~="author"],[itemprop="author"],.byline','전문가 정보':'[itemprop="medicalSpecialty"]','작성일':'[itemprop="datePublished"],time.published','수정일':'[itemprop="dateModified"],time.updated','참고자료':'cite,.references'};
+
+const versions={app:'v0.1.0',engine:'v0.1.0',ruleset:'2026.11.27',coverage:'v1.0.0'};
+const refs={
+ og:['Open Graph Protocol','https://ogp.me/'],
+ google:['Google Search Central','https://developers.google.com/search/docs'],
+ title:['HTML Living Standard','https://html.spec.whatwg.org/multipage/semantics.html#the-title-element'],
+ snippet:['Google · 검색 결과 제목과 설명','https://developers.google.com/search/help/site-appearance-faq'],
+ canonical:['Google · Canonical','https://developers.google.com/search/docs/crawling-indexing/consolidate-duplicate-urls'],
+ robots:['Google · Robots meta','https://developers.google.com/search/docs/crawling-indexing/robots-meta-tag'],
+ ai:['Google · 생성형 AI 검색','https://developers.google.com/search/docs/fundamentals/ai-optimization-guide'],
+ schema:['Schema.org · 어휘','https://schema.org/'],
+ rich:['Google · 구조화 데이터 정책','https://developers.google.com/search/docs/appearance/structured-data/sd-policies'],
+ bots:['OpenAI · 검색 및 학습 크롤러','https://developers.openai.com/api/docs/bots'],
+ wai:['W3C WAI','https://www.w3.org/WAI/'],alt:['WAI · 장식 이미지','https://www.w3.org/WAI/tutorials/images/decorative/']};
+const menu=['Overview','Technical SEO','Structured Data','Social Preview','AEO Readiness','Content Reader','Accessibility','Resources'];
+const rules={};
+function register(cat,prefix,defs){for(const [code,name,condition,possibleCause,fix,ref,level='주의',basis='자체 검사 기준'] of defs){
+ const id=prefix+'-'+code;rules[id]={id,category:menu[cat],name,condition,possibleCause,recommendation:fix,sourceUrl:refs[ref]?.[1]||'',criterionType:basis,severity:level,active:true,version:'1.0.1',createdAt:'2026-11-27',reviewedAt:'2026-11-27',history:[{date:'2026-11-27',version:'1.0.0',reason:'단일 페이지 소스 검사 초판 등록'},{date:'2026-11-27',version:'1.0.1',reason:'결과별 추정 원인과 확인·해결 방법 보강'}]}}}
+register(1,'SEO',[
+ ['001','페이지 Title','문서 제목의 값과 글자 수','페이지 제목 필드가 비어 있거나 레이아웃이 그 값을 title에 출력하지 않았을 수 있습니다.','편집 화면의 페이지 제목을 채우고 배포 HTML의 head에서 title 안에 해당 문구가 있는지 확인하세요.','snippet'],
+ ['002','Title 중복','문서의 title 요소 개수','공통 레이아웃과 페이지 템플릿이 각각 title을 출력했을 수 있습니다.','원문에 표시된 title들을 대조하고, 페이지별 제목을 공통 head에 한 번만 전달하세요.','title','오류','공식 요구사항'],
+ ['003','Meta Description','설명의 값과 글자 수','요약 필드가 비어 있거나 head에서 description과 연결되지 않았을 수 있습니다.','이 페이지의 내용을 요약한 문장을 입력하고 meta name="description"의 content에 연결하세요.','snippet'],
+ ['004','Description 중복','description 메타 선언 개수','테마와 SEO 플러그인이 각각 페이지 설명을 출력했을 수 있습니다.','원문에서 description 값을 비교하고 한 곳에서만 meta name="description"을 생성하도록 설정하세요.','snippet'],
+ ['005','빈 메타 값','name 또는 property가 있는 메타의 빈 content','값이 없는 선택 필드에도 메타 태그를 출력했을 수 있습니다.','표시된 키의 원본 필드를 채우거나, 선택 필드라면 값이 있을 때만 meta를 출력하세요.','google'],
+ ['006','메타 중복 후보','동일 키와 값 반복 · 반복 가능한 OG 배열 제외','같은 메타 목록을 두 번 순회하거나 공통 head를 중복 삽입했을 수 있습니다.','근거의 키와 content가 같은 선언을 찾아 반복 가능한 속성인지 확인하고 불필요한 출력 경로를 제거하세요.','google'],
+ ['007','DOCTYPE','원본 HTML 문서형 선언 탐지','문서 일부만 입력했거나 결합한 템플릿마다 문서형 선언이 있을 수 있습니다.','전체 페이지 소스를 확인하고 최상위 레이아웃 시작 부분에 <!doctype html>을 한 번 두세요.','title'],
+ ['008','문서 뼈대','원본 html · head · body의 시작·종료 순서와 횟수','시작·종료 태그를 생략했거나 부분 템플릿에서 문서 태그까지 출력했을 수 있습니다.','원본 태그 순서를 따라 html, head, body의 경계를 확인하세요. 부분 템플릿이 문서 태그를 다시 출력하면 내부 콘텐츠만 남기세요.','title'],
+ ['009','SEO 선언 위치','원본 body 또는 보정된 body의 주요 SEO 선언','본문 컴포넌트가 메타 정보를 출력했거나 head가 예상보다 일찍 닫혔을 수 있습니다.','근거에 나온 선언과 앞선 </head> 위치를 대조하고 페이지 메타 선언을 공통 head 안으로 옮기세요.','google'],
+ ['010','H1 구성','H1 개수와 텍스트','페이지 제목을 일반 텍스트로 꾸몄거나 여러 섹션이 각자 H1을 출력했을 수 있습니다.','페이지 주제에 해당하는 제목을 H1으로 표시하고 하위 섹션의 제목은 관계에 맞게 H2 이하로 정리하세요.','wai'],
+ ['011','제목 위계','빈 제목 또는 두 단계 이상 내려가는 제목','디자인 크기에 맞춰 제목 단계를 골랐거나 빈 제목 블록이 남았을 수 있습니다.','제목 순서를 읽어 빈 블록을 채우거나 제거하고, 하위 섹션은 부모 제목 바로 아래 단계로 지정하세요.','wai'],
+ ['012','Canonical 선언','canonical 링크의 존재·개수','대표 주소 출력이 꺼져 있거나 테마와 플러그인이 각각 canonical을 만들었을 수 있습니다.','의도한 대표 페이지를 정하고 head에서 그 주소를 가리키는 canonical 링크를 한 곳에서 관리하세요.','canonical'],
+ ['013','Canonical 형식','HTTP(S) 절대 주소 또는 해석 가능한 상대 주소','URL 생성기가 경로만 반환하거나 대표 주소 필드에 잘못된 값이 저장됐을 수 있습니다.','canonical의 href에 대표 페이지의 전체 HTTP(S) 주소를 넣고 원문에서 확인하세요.','canonical','주의','공식 권장사항'],
+ ['014','대표 URL 비교','입력 URL과 해석한 대표 URL 비교','캠페인 URL이나 별칭을 대표 페이지로 통합했거나 사이트 기본 주소 설정이 다를 수 있습니다.','입력 URL과 canonical의 호스트·경로를 비교하세요. 의도한 통합이면 유지하고, 다른 페이지를 잘못 가리키면 href를 바로잡으세요.','canonical'],
+ ['015','Robots 지시문','robots 및 크롤러별 지시문 · noindex · nofollow','비공개·시험 페이지용 설정을 유지했거나 특정 봇의 접근을 의도적으로 제한했을 수 있습니다.','표시된 봇과 지시문을 공개 정책에 대조하세요. 공개할 페이지에 남은 noindex 등 불필요한 제한만 해제하세요.','robots'],
+ ['016','색인 지시 충돌','동일 대상의 index/noindex 또는 follow/nofollow 동시 적용','사이트 기본 설정과 개별 페이지의 봇 설정이 상반된 지시를 출력했을 수 있습니다.','해당 봇에 적용되는 robots 및 전용 메타를 함께 읽고, 의도한 index/noindex 또는 follow/nofollow 값만 남기세요.','robots'],
+ ['017','Hreflang','언어 태그 및 대상 링크의 형식','번역 페이지 목록의 언어 코드나 주소가 잘못 매핑됐을 수 있습니다.','표시된 link의 rel="alternate", hreflang 값(예: ko-KR), 번역 페이지의 절대 href를 차례로 확인하세요.','google'],
+ ['018','URL 표기','주요 링크 및 리소스 경로의 표기 방식','','입력 URL과 base를 기준으로 상대 경로가 가리키는 대상을 확인하세요.','canonical'],
+ ['019','문서 언어','html 요소의 lang 값','언어 설정이 최상위 레이아웃의 html 태그에 전달되지 않았을 수 있습니다.','문서의 주된 언어에 맞춰 여는 html 태그에 lang="ko"처럼 언어 코드를 지정하세요.','wai']
+]);
+register(2,'LD',[
+ ['001','JSON-LD 블록','JSON-LD 스크립트 개수','','구조화할 대상이 있다면 페이지에 맞는 유형을 골라 JSON-LD 블록에 기술하세요.','schema'],
+ ['002','JSON 문법','각 블록을 JSON으로 해석','문자열을 직접 결합하면서 따옴표 이스케이프를 빠뜨렸거나 마지막 항목 뒤에 쉼표가 남았을 수 있습니다.','근거에 표시된 블록과 파싱 오류 위치를 확인하세요. 원본 객체를 JSON 직렬화 함수로 출력한 뒤 다시 분석하세요.','schema','오류'],
+ ['003','Context와 유형','상위 context 상속 및 최상위 엔티티 유형 확인','그래프를 나누면서 상위 @context가 빠졌거나 엔티티의 유형을 별칭으로 표현했을 수 있습니다.','표시된 경로에서 상속되는 @context와 엔티티의 @type을 확인하세요. 별칭을 썼다면 해당 컨텍스트의 정의와 대조하세요.','schema'],
+ ['004','유형별 주요 속성','지원 유형의 대표 속성 탐지','선택한 유형의 속성과 CMS 필드가 서로 다르게 연결됐을 수 있습니다.','근거에 나온 유형과 속성명을 찾아 본문에서 확인되는 값을 연결하세요. 페이지에 맞지 않는 유형은 실제 대상을 나타내는 유형으로 바꾸세요.','schema'],
+ ['005','빈 속성값','null · 빈 문자열 · 빈 컬렉션','비어 있는 입력 필드가 null, 빈 문자열 또는 빈 배열로 직렬화됐을 수 있습니다.','표시된 JSON 경로에 실제 값을 채우고 사용하지 않는 선택 속성은 출력에서 제외하세요.','schema'],
+ ['006','엔티티와 참조','반복 정의 및 같은 유형·이름 후보','여러 블록이 같은 대상을 설명하거나 동명이인에게 같은 식별자를 사용했을 수 있습니다.','블록 번호와 @id를 비교하세요. 같은 대상이면 속성 충돌을 정리하고 서로 다른 대상이면 각각 고유한 @id로 연결하세요.','schema'],
+ ['007','구조화 데이터 URL','알려진 URL 속성의 문자열 형식','미디어나 기관 주소에 경로만 저장됐거나 URL 필드에 일반 텍스트가 들어갔을 수 있습니다.','표시된 JSON 경로의 값을 열어 실제 페이지·이미지 주소로 교체하고 상대 경로라면 기준 URL도 입력하세요.','schema'],
+ ['008','본문 정보 대조','기관명·주소·전화 문자열을 페이지 텍스트와 비교','구조화 데이터와 화면이 서로 다른 기관 정보나 주소 표기를 사용할 수 있습니다.','근거의 기관명·전화·주소를 본문과 나란히 대조하세요. 같은 기관인지 확인하고 오래된 쪽의 값을 갱신하세요.','rich']
+]);
+const socialFields=[
+ ['og:title','공유 제목이 페이지 제목 필드와 연결되지 않았을 수 있습니다.','공유할 페이지 제목을 og:title의 content에 넣으세요.'],
+ ['og:description','공유 요약을 만드는 템플릿에 페이지 설명이 전달되지 않았을 수 있습니다.','og:description에 이 페이지를 공유할 때 보여 줄 요약을 작성하세요.'],
+ ['og:image','대표 이미지가 지정되지 않았거나 공유 설정이 이미지 주소를 가져오지 못했을 수 있습니다.','대표 이미지를 지정하고 og:image의 content에 해당 이미지의 절대 URL을 출력하세요.'],
+ ['og:url','공유 템플릿에서 대표 페이지 주소를 가져오지 못했을 수 있습니다.','og:url의 content에 공유할 대표 페이지의 전체 주소를 설정하세요.'],
+ ['og:type','페이지 유형과 공유 카드 유형의 매핑이 비어 있을 수 있습니다.','일반 사이트는 website, 개별 글은 article 등 콘텐츠에 맞는 값을 og:type에 설정하세요.'],
+ ['og:site_name','브랜드 설정의 사이트 이름이 공유 메타로 전달되지 않았을 수 있습니다.','og:site_name을 사용한다면 content에 사이트의 표시 이름을 넣으세요.'],
+ ['og:image:width','이미지 처리 단계에서 가로 크기를 읽지 못했을 수 있습니다.','해당 og:image 뒤에 실제 이미지 너비를 픽셀 정수로 지정하거나 사용하지 않는 너비 선언을 제거하세요.'],
+ ['og:image:height','원본 이미지의 세로 크기가 공유 템플릿에 전달되지 않았을 수 있습니다.','해당 og:image 뒤에 실제 이미지 높이를 픽셀 정수로 지정하거나 사용하지 않는 높이 선언을 제거하세요.'],
+ ['og:image:type','이미지 형식 정보가 파일 저장소에서 전달되지 않았을 수 있습니다.','해당 og:image 뒤에 image/jpeg처럼 실제 파일에 맞는 MIME 유형을 지정하거나 빈 선언을 제거하세요.'],
+ ['og:image:alt','미디어 설명 필드가 공유 이미지의 대체 텍스트에 연결되지 않았을 수 있습니다.','해당 og:image 뒤의 og:image:alt에 이미지 내용을 설명하는 문구를 입력하세요.'],
+ ['twitter:card','카드 유형이 설정되지 않았거나 페이지 유형에 대응하는 카드 설정이 비어 있을 수 있습니다.','meta name="twitter:card"의 content에 summary 또는 summary_large_image 등 의도한 카드 유형을 지정하세요.']
+];
+const socialKeys=socialFields.map(([key])=>key);
+register(3,'SOC',socialFields.map(([key,cause,fix],i)=>[String(i+1).padStart(3,'0'),key,'선언 개수와 설정값',cause,fix,key.startsWith('og:')?'og':null]));
+const aeoFields=[
+ ['텍스트 본문','선택한 범위가 본문을 벗어났거나 본문이 이미지 또는 스크립트로만 제공될 수 있습니다.','Content Reader에서 본문 선택자를 확인하고 핵심 문장을 페이지 HTML의 본문에 담으세요.'],
+ ['제목과 소제목','섹션 이름을 일반 문단으로 꾸몄거나 선택한 범위에 페이지 제목이 포함되지 않았을 수 있습니다.','본문 선택자를 확인하고 주제와 하위 섹션을 H1과 소제목으로 표시하세요.'],
+ ['질문형 제목','실제 질문이 일반 문단에 있거나 제목이 서술형일 수 있습니다.','독자의 질문에 답하는 섹션이라면 그 질문을 소제목으로 쓰고 바로 아래에 답을 두세요.'],
+ ['FAQ 구조','질문과 답을 별도 블록으로 배치해 한 쌍으로 인식하기 어려울 수 있습니다.','FAQ가 있는 페이지라면 질문·답변 한 쌍을 details/summary 또는 dl의 dt/dd로 묶으세요.'],
+ ['정의 표현','용어를 예시로만 설명하거나 도구가 찾는 표현과 다른 문장을 썼을 수 있습니다.','정의가 필요한 용어는 처음 나오는 문단에서 뜻을 한 문장으로 설명하세요.'],
+ ['작성자','필자 이름이 이미지에 있거나 서명에 작성자 표시가 없을 수 있습니다.','기고문이라면 실제 필자 이름을 텍스트로 표시하고 작성자 프로필 링크에 rel="author"를 지정하세요.'],
+ ['전문가 정보','전문 분야나 검수자 자격이 별도 프로필에만 있을 수 있습니다.','전문가가 참여한 글이라면 실제 역할과 전문 분야를 본문에 밝히고 근거가 되는 프로필을 연결하세요.'],
+ ['기관명','기관을 로고만으로 표시하거나 탐지 사전에 없는 이름을 사용했을 수 있습니다.','발행 기관이 있는 페이지라면 공식 기관명을 소개 또는 발행 정보에 텍스트로 표시하세요.'],
+ ['작성일','날짜가 게시일 표시 없이 출력됐거나 이미지에만 들어 있을 수 있습니다.','발행일이 의미 있는 페이지라면 실제 날짜를 게시일로 표시하고 time 요소의 datetime에 같은 날짜를 넣으세요.'],
+ ['수정일','개정 이력이 관리 화면에만 있거나 작성일과 구분되어 있지 않을 수 있습니다.','실제 개정한 글은 최종 수정일을 작성일과 구분해 표시하고 time 요소에 날짜를 기록하세요.'],
+ ['참고자료','인용 자료를 본문 밖에 두거나 출처를 이름 없이 연결했을 수 있습니다.','인용한 내용 옆이나 참고문헌에 실제 자료명을 적고 해당 문서로 연결하세요.'],
+ ['표·리스트','반복 항목을 줄바꿈으로 나열하거나 표를 이미지로 제공했을 수 있습니다.','목록인 내용은 ul 또는 ol로, 행과 열의 관계가 있는 데이터는 제목 셀을 갖춘 table로 표현하세요.'],
+ ['페이지 유형별 구성','선택한 페이지 유형이 실제 목적과 다르거나 같은 내용을 다른 표현으로 작성했을 수 있습니다.','Coverage에서 미발견 항목을 원문과 대조하고 페이지 유형을 확인하세요. 독자에게 필요한 정보가 빠진 경우에만 보완하세요.'],
+ ['본문·구조화 정보 대조','JSON-LD는 본사 정보를 사용하고 본문은 지점 정보나 약칭을 사용했을 수 있습니다.','JSON-LD 근거에 표시된 값을 해당 기관의 본문 표기와 대조하고 서로 다른 대상을 가리키는 필드를 수정하세요.']
+];
+const aeoKeys=aeoFields.map(([name])=>name);
+register(4,'AEO',aeoFields.map(([name,cause,fix],i)=>[String(i+1).padStart(3,'0'),name,name+'의 소스 근거 탐지',cause,fix,'ai','수동 확인','실험적 또는 미검증 항목']));
+register(6,'AX',[
+ ['001','문서 언어','문서 기본 언어 식별','언어 선택 값이 화면 문구에만 반영되고 html의 lang에는 전달되지 않았을 수 있습니다.','페이지의 기본 언어를 정해 최상위 html에 lang을 설정하고 번역 페이지에서도 값이 바뀌는지 확인하세요.','wai'],
+ ['002','이미지 대체 텍스트','alt 없음, 빈 값, 파일명·일반 단어 구분','업로드 파일명이 alt에 복사됐거나 이미지 용도를 구분하지 않고 빈 값을 넣었을 수 있습니다.','근거의 이미지를 실제 문맥에서 확인하세요. 정보 이미지는 전달하는 내용, 기능 이미지는 동작을 alt에 적고 장식 이미지는 alt=""를 유지하세요.','alt'],
+ ['003','제목 위계','비어 있거나 단계를 건너뛴 제목','큰 글씨를 일반 요소로 만들거나 섹션 제목의 수준을 글자 크기에 맞췄을 수 있습니다.','페이지의 제목 목록을 읽어 실제 섹션에 제목을 주고 건너뛴 단계나 빈 제목을 수정하세요.','wai'],
+ ['004','버튼 이름','텍스트·레이블·이미지 대체값 등 이름 후보','아이콘만 넣은 버튼에서 동작 이름이나 레이블 연결이 빠졌을 수 있습니다.','표시된 버튼에 동작을 설명하는 텍스트를 넣거나 aria-label로 이름을 주고 접근성 트리에서 확인하세요.','wai'],
+ ['005','링크 이름','목적지를 나타내는 접근성 이름 후보','이미지나 아이콘만 있는 링크에서 목적지를 읽을 텍스트가 빠졌을 수 있습니다.','해당 링크에 목적지를 설명하는 문구를 넣으세요. 이미지가 유일한 콘텐츠라면 목적지를 설명하는 alt를 제공하세요.','wai'],
+ ['006','폼 레이블','명시적·암시적 label 및 대체 이름','레이블의 for와 입력 id가 다르거나 placeholder만 사용했을 수 있습니다.','각 입력에 고유한 id를 주고 같은 for를 가진 label에 입력 목적을 적으세요.','wai'],
+ ['007','중복 ID','동일 id를 가진 요소','반복 렌더링한 컴포넌트가 고정된 id를 공유했을 수 있습니다.','원문에 표시된 각 요소에 고유한 id를 부여하고 연결된 label의 for와 ARIA의 ID 참조도 함께 갱신하세요.','wai','오류'],
+ ['008','ARIA 기초','일부 ID 참조·불리언·삼상 속성의 값','조건부 렌더링으로 참조 대상이 사라졌거나 상태 값을 잘못 직렬화했을 수 있습니다.','표시된 aria 속성이 가리키는 id가 있는지 확인하고 상태 속성 값은 해당 속성이 허용하는 표기로 수정하세요.','wai'],
+ ['009','시맨틱 요소와 Landmark','main·navigation·banner 등 구조','공통 레이아웃과 페이지가 각자 main을 만들거나 주요 영역을 div로만 구성했을 수 있습니다.','현재 페이지의 주 콘텐츠를 감싸는 main 또는 role="main"을 확인하고 중첩·중복된 주 영역을 정리하세요.','wai'],
+ ['010','렌더링 및 조작','대비·키보드·포커스·스크린리더','','실제 페이지에서 Tab과 Shift+Tab으로 초점 순서와 표시를 확인하고, 대비 측정 도구와 스크린리더로 색 대비와 컨트롤 이름을 점검하세요.','wai']
+]);
+register(1,'EXT',[['001','서버·외부 리소스','HTTP 상태·헤더, robots.txt, sitemap.xml, llms.txt, 링크 및 OG 이미지 접근','','배포 URL의 네트워크 패널에서 응답 상태와 헤더를 확인하세요. 사이트의 robots.txt와 사이트맵, 실제 링크와 OG 이미지 주소를 열어 응답을 대조하세요.','bots']]);
+
+const common='nav,footer,aside,header:not(article header):not(section header):not(main header),[role="navigation"],[role="banner"],[role="contentinfo"],#hd,#ft,#gnb';
+const omit=nonContent+','+common;
+function readerTree(n,skip){if(n.nodeType===3)return n.data;if(n.nodeType!==1||n.matches(skip))return '';
+ const t=tag(n),keep=/^(h[1-6]|p|br|ol|ul|li|dl|dt|dd|table|caption|thead|tbody|tfoot|tr|td|th|blockquote|pre|code|strong|em|a|img|figure|figcaption|summary|div|section|article|address)$/;
+ return {tag:keep.test(t)?t:'span',alt:n.getAttribute('alt'),href:attr(n,'href'),children:Array.from(n.childNodes,c=>readerTree(c,skip)).filter(Boolean)};
+}
+function readFormat(n,md=false,depth=0){
+ if(typeof n==='string')return n;if(n.tag==='img')return '[이미지 · '+(n.alt===null?'alt 누락':n.alt||'빈 alt')+']';
+ const list=['ol','ul'].includes(n.tag);if(list)return '\n'+n.children.filter(c=>c.tag==='li').map((c,i)=>'  '.repeat(depth)+(n.tag==='ol'?(i+1)+'. ':'- ')+readFormat(c,md,depth+1).trim()).join('\n')+'\n';
+ if(n.tag==='table'&&md){let rows=[];function collect(c){if(c.tag==='tr')rows.push(c.children.filter(x=>['th','td'].includes(x.tag)).map(x=>clean(readFormat(x,false)).replaceAll('|','\\|')));else if(c.children)c.children.forEach(collect)}collect(n);
+ if(rows.length){let cols=Math.max(...rows.map(r=>r.length)),line=r=>'| '+Array.from({length:cols},(_,i)=>r[i]||'').join(' | ')+' |';return '\n'+[line(rows[0]),line(Array(cols).fill('---')),...rows.slice(1).map(line)].join('\n')+'\n'}}
+ let s=n.children.map(c=>readFormat(c,md,depth)).join('');
+ if(/^h[1-6]$/.test(n.tag))return '\n\n'+(md?'#'.repeat(+n.tag[1])+' ':'')+s.trim()+'\n\n';
+ if(n.tag==='br')return '\n';if(n.tag==='a'&&md&&n.href)return '['+s+']('+n.href.replaceAll(')','%29')+')';
+ if(md&&n.tag==='strong')return '**'+s+'**';if(md&&n.tag==='em')return '*'+s+'*';if(n.tag==='pre'&&md)return '\n\n'+String.fromCharCode(96).repeat(3)+'\n'+s+'\n'+String.fromCharCode(96).repeat(3)+'\n';
+ if(n.tag==='blockquote'&&md)return '\n> '+s.trim()+'\n';if(['td','th'].includes(n.tag))return s+'\t';
+ return /^(div|section|article|p|tr|dd|dt|figure|address|summary)$/.test(n.tag)?'\n'+s+'\n':s;
+}
+function analyzeContent(ctx,type,selector){
+ const body=ctx.doc.querySelector('body');let roots,method;
+ if(selector){try{roots=all(ctx.doc,selector)}catch{throw Error('본문 CSS 선택자의 문법을 확인해 주세요.')}if(!roots.length)throw Error('선택자에 해당하는 요소가 없습니다.');method=selector}
+ else {for(const q of ['main,[role="main"]','article','#content,#contents,#container,.page-content,.entry-content','body']){
+ roots=all(ctx.doc,q).filter(n=>!n.closest(omit));if(roots.length){method=q;break}}}
+ roots=roots||[];const rootSet=new Set(roots);roots=roots.filter(n=>{for(let p=n.parentElement;p;p=p.parentElement)if(rootSet.has(p))return false;return true});
+ const skip=selector?nonContent:omit;
+ const tree={tag:'div',children:roots.map(n=>readerTree(n,skip))};
+ const format=md=>readFormat(tree,md).replace(/\n[ \t]+\n/g,'\n\n').replace(/\n{3,}/g,'\n\n').trim();
+ const sections=[],lines=[],whole=[],hits=Object.create(null);
+ let section;function start(title,level){section={title,level,chars:0,p:0,img:0,list:0,table:0,faq:0,missingAlt:0,emptyAlt:0};sections.push(section)}
+ start('제목 앞 콘텐츠',0);
+ function walk(n){if(typeof n==='undefined'||n.nodeType!==1||n.matches(skip))return;
+ const t=tag(n);if(/^h[1-6]$/.test(t))start(visibleText(n,skip)||'(빈 제목)',+t[1]);
+ if(t==='p')section.p++;if(t==='img'){section.img++;if(!n.hasAttribute('alt'))section.missingAlt++;else if(!clean(attr(n,'alt')))section.emptyAlt++}
+ if(t==='ol'||t==='ul')section.list++;if(t==='table')section.table++;if(t==='details'&&n.querySelector('summary')||t==='dt'&&tag(n.nextElementSibling)==='dd'&&patterns['질문'].test(visibleText(n))||n.matches('[itemtype$="/Question"]'))section.faq++;
+ if(n.matches('h1,h2,h3,h4,h5,h6,p,dt,dd,li,address,time,summary,th,td,figcaption,cite,a')||Array.from(n.childNodes).some(c=>c.nodeType===3&&clean(c.data)))lines.push(n);
+ for(const c of n.childNodes){if(c.nodeType===3)section.chars+=clean(c.data).length;else walk(c)}}
+ roots.forEach(walk);
+ if(sections.length>1&&!Object.entries(sections[0]).some(([k,v])=>k!=='title'&&v))sections.shift();
+ const nodes=new Set(lines);
+ for(const el of all(body,'*')){if(el.closest(nonContent))continue;
+ if(nodes.has(el)||el.matches('address,time,cite,a,[itemprop],summary')||Array.from(el.childNodes).some(c=>c.nodeType===3&&clean(c.data)))whole.push(el)}
+ const cache=new WeakMap();function excerpt(n){if(!cache.has(n))cache.set(n,visibleText(n)||attr(n,'content')||attr(n,'datetime')||attr(n,'href'));return cache.get(n)}
+ function sample(n,why){return {text:excerpt(n).slice(0,400),why,...evidence(ctx,n)}}
+ for(const [k,sel] of Object.entries(infoSelectors)){
+  const candidates=whole.filter(n=>patterns[k].test(excerpt(n))&&excerpt(n).length<500);
+  const match=whole.find(n=>n.matches(sel)&&excerpt(n))||candidates.sort((a,b)=>excerpt(a).length-excerpt(b).length)[0];
+  if(match)hits[k]=sample(match,match.matches(sel)?'HTML 속성·요소':'본문 패턴')}
+ const inBody=n=>roots.some(r=>r===n||r.contains(n))&&!n.closest(skip);
+ const scope=all(body,'*').filter(inBody);
+ const pair=scope.find(n=>n.matches('details')&&n.querySelector('summary')&&clean(visibleText(n).replace(visibleText(n.querySelector('summary')),''))||n.matches('dt')&&tag(n.nextElementSibling)==='dd'&&patterns['질문'].test(visibleText(n))&&visibleText(n.nextElementSibling)||n.matches('[itemtype$="/Question"]')&&n.querySelector('[itemprop="acceptedAnswer"]'));
+ const structural={'제목':headSel,'정보 구조':'h2,h3,section,article','주요 페이지 연결':'a[href]','관련 링크':'a[href]','본문':'p,article','주요 본문':'p,article','질문':'summary,[itemprop="name"][itemtype$="/Question"]','답변':'dd,[itemprop="acceptedAnswer"]'};
+ const coverage=coverageTypes[type].map(name=>{const key=aliases[name]||name;let found;
+ if(name==='질문과 답변의 구조적 연결'||name==='답변'&&pair){if(pair){const target=name==='답변'&&tag(pair)==='dt'?pair.nextElementSibling:pair;found=sample(target,'질문·답변 요소 연결')}}
+ if(!found&&structural[name]){const n=scope.find(el=>el.matches(structural[name])&&excerpt(el));if(n)found=sample(n,'요소 '+tag(n))}
+ if(!found&&hits[key])found=hits[key];
+ if(!found&&name==='연락처'&&hits['이메일'])found=hits['이메일'];
+ if(!found&&patterns[key]){const n=lines.find(el=>patterns[key].test(excerpt(el))&&excerpt(el).length<600);if(n)found=sample(n,'키워드·동의어')}
+ if(!found&&['주요 본문','본문'].includes(name)&&clean(format(false)))return {name,status:'수동 확인',why:'본문 요소 밖에서 텍스트 추출'};
+ return {name,status:found?'발견':'미발견',...found}});
+ const text=format(false),words=new Map();for(const word of (roots.map(n=>visibleText(n,skip)).join(' ').toLowerCase().match(/[가-힣a-z0-9]{2,}/g)||[]))words.set(word,(words.get(word)||0)+1);
+ const commonRoots=all(body,common).filter(n=>!n.parentElement?.closest(common));
+ return {method,tree,text,markdown:format(true),sections,coverage,hits,words:[...words].sort((a,b)=>b[1]-a[1]).slice(0,15),commonChars:commonRoots.reduce((a,n)=>a+visibleText(n).length,0),bodyChars:roots.reduce((a,n)=>a+visibleText(n,skip).length,0),question:lines.filter(n=>n.matches(headSel)&&patterns['질문'].test(excerpt(n))).slice(0,10).map(n=>sample(n,'질문형 제목')),definition:lines.filter(n=>patterns['정의'].test(excerpt(n))).slice(0,3).map(n=>sample(n,'정의 표현')),faq:pair?sample(pair,'연결된 요소'):null};
+}
+
+const typeFields={
+ Organization:['name','url'],LocalBusiness:['name','address','telephone'],MedicalOrganization:['name','address'],MedicalClinic:['name','address','telephone'],Hospital:['name','address','telephone'],Physician:['name','medicalSpecialty'],WebSite:['name','url'],WebPage:['name','url'],Article:['headline','author','datePublished'],BreadcrumbList:['itemListElement'],FAQPage:['mainEntity']};
+function schemaAnalysis(ctx,base,bodyText,add){
+ const scripts=all(ctx.doc,'script').filter(n=>attr(n,'type').split(';')[0].trim().toLowerCase()==='application/ld+json');
+ const blocks=[],issues=Array.from({length:8},()=>[]),entities=[],compared=[],groups=new Map();
+ const normalize=s=>clean(s).normalize('NFKC').toLowerCase().replace(/[^\p{L}\p{N}]/gu,'');
+ const hay=normalize(bodyText);let valid=0,checked=0,urls=0;
+ scripts.forEach((script,i)=>{
+ const source=script.textContent,loc=evidence(ctx,script);const b={index:i+1,source,location:loc.location,types:[],refs:[]};blocks.push(b);
+ function item(path,value){return {location:loc.location+' · '+path,original:typeof value==='string'?value:JSON.stringify(value)}}
+ function group(key,path,obj){let seen=groups.get(key);if(seen)issues[5].push(item(path,key+' · '+seen+' / 블록 '+b.index));else groups.set(key,'블록 '+b.index+' '+path)}
+ try{b.data=JSON.parse(source)}catch(e){b.error=e.message;issues[1].push(item('$',e.message+'\n'+source.slice(0,500)));return}valid++;
+ function visit(obj,path,context,top=false){
+ if(Array.isArray(obj)){obj.forEach((o,j)=>visit(o,path+'['+j+']',context,top));return}
+ if(!obj||typeof obj!=='object'){if(top)issues[2].push(item(path,obj));return}
+ const keys=Object.keys(obj),ref=keys.length===1&&typeof obj['@id']==='string';context=obj['@context']||context;
+ if(top&&(!context||(!obj['@type']&&!obj['@graph']&&!ref)))issues[2].push(item(path,'@context 또는 @type 확인 필요 · '+keys.join(', ')));
+ if(ref){b.refs.push({path,id:obj['@id'],kind:'참조'});return}
+ if(obj['@id']){group('ID '+obj['@id'],path,obj);b.refs.push({path,id:obj['@id'],kind:'정의'})}
+ const types=[].concat(obj['@type']||[]).filter(t=>typeof t==='string').map(t=>t.replace(/^https?:\/\/schema\.org\//,''));
+ if(types.length){b.types.push(...types);entities.push({types,path,block:b.index});if(obj.name)group(types.join('|')+' · '+obj.name,path,obj)}
+ for(const type of types){if(!Object.hasOwn(typeFields,type))continue;checked++;
+ for(const field of typeFields[type])if(obj[field]==null||obj[field]==='')issues[3].push(item(path,type+' · '+field+' 미발견'))}
+ for(const [k,v] of Object.entries(obj)){
+ const p=path+'['+JSON.stringify(k)+']';
+ if(v===null||typeof v==='string'&&!v.trim()||v&&typeof v==='object'&&!Object.keys(v).length)issues[4].push(item(p,v));
+ if(['url','image','logo','sameAs','contentUrl'].includes(k))for(const u of [].concat(v||[])){if(typeof u==='string'){urls++;if(!urlOf(u,base))issues[6].push(item(p,u))}}
+ if((k==='telephone'||k==='streetAddress'||k==='address'||k==='name'&&types.some(t=>['Organization','LocalBusiness','MedicalOrganization','MedicalClinic','Hospital','Physician'].includes(t)))&&typeof v==='string'&&normalize(v)){
+ const sample=item(p,v);compared.push(sample);if(!hay.includes(normalize(v)))issues[7].push(sample)}
+ if(k!=='@context'&&v&&typeof v==='object')visit(v,p,context,k==='@graph');
+ }}
+ visit(b.data,'$',null,true);b.types=[...new Set(b.types)];
+ });
+ add('LD-001',scripts.length?'정상':'해당 없음',scripts.length+'개',scripts);
+ for(let i=1;i<8;i++){let applied=[0,scripts.length,valid,checked,valid,entities.length||blocks.some(b=>b.refs.length),urls,compared.length][i];
+ const state=issues[i].length?(i===1?'오류':i===4?'주의':'수동 확인'):applied?'정상':scripts.length&&!valid&&i>1?'미검사':'해당 없음';
+ const blocked=state==='미검사';
+ const value=blocked?'JSON으로 해석된 블록 0개':issues[i].length?issues[i].length+'개 검토':applied?'확인한 범위에서 문제 미발견':'검사 대상 없음';
+ const guidance=blocked?{recommendation:'JSON 문법(LD-002)의 오류 위치를 수정한 뒤 다시 분석해 이 항목을 확인하세요.'}:{};
+ add('LD-'+String(i+1).padStart(3,'0'),state,value,issues[i].length?issues[i]:i===7?compared:scripts,guidance)}
+ return {blocks,entities,compared,unmatched:issues[7]};
+}
+
+function accessibility(ctx,q,hs,badH,lang,add){
+ const ids=new Map();for(const el of q('[id]')){const k=attr(el,'id');if(!ids.has(k))ids.set(k,[]);ids.get(k).push(el)}
+ const img=q('img'),missing=img.filter(n=>!n.hasAttribute('alt')),empty=img.filter(n=>n.hasAttribute('alt')&&!clean(attr(n,'alt'))),weak=img.filter(n=>/^(이미지|사진|image|photo|.*\.(png|gif|jpe?g|webp|svg))$/i.test(clean(attr(n,'alt'))));
+ add('AX-001',clean(lang)?'정상':'주의',lang||'미발견',[ctx.doc.documentElement]);
+ add('AX-002',!img.length?'해당 없음':missing.length||weak.length?'주의':empty.length?'수동 확인':'정상','누락 '+missing.length+' · 빈 alt '+empty.length+' · 일반명·파일명 '+weak.length,[...missing,...weak,...empty]);
+ add('AX-003',!hs.length?'수동 확인':badH.length?'주의':'정상',badH.length+'개 점검',badH.length?badH:hs);
+ const refsOf=(n,k)=>attr(n,k).trim().split(/\s+/).filter(Boolean);
+ const textName=n=>clean(visibleText(n)+' '+all(n,'img[alt],svg title').map(e=>attr(e,'alt')||e.textContent).join(' '));
+ const labels=q('label');function name(n){
+ const labelled=refsOf(n,'aria-labelledby').map(k=>ids.get(k)?.[0]).filter(Boolean).map(t=>t.textContent.trim()).join(' ').trim();
+ if(labelled)return labelled;
+ const associated=clean((attr(n,'id')?labels.filter(l=>attr(l,'for')===attr(n,'id')).map(textName).join(' '):'')+' '+(n.closest('label')?textName(n.closest('label')):''));
+ return clean(attr(n,'aria-label'))||associated||attr(n,'title').trim()||(tag(n)==='input'?(/^(submit|reset|button)$/i.test(attr(n,'type'))?attr(n,'value')||(/^(submit|reset)$/i.test(attr(n,'type'))?'브라우저 기본값':''):attr(n,'type')==='image'?attr(n,'alt'):''):n.matches('select,textarea')?'':textName(n))}
+ for(const [id,selector] of [['004','button,[role="button"],input[type="button"],input[type="submit"],input[type="reset"],input[type="image"]'],['005','a[href],[role="link"]'],['006','input:not([type="hidden"]):not([type="button"]):not([type="submit"]):not([type="reset"]):not([type="image"]),select,textarea']]){
+ let els=q(selector).filter(n=>!n.closest('[hidden],[aria-hidden="true"]')),unknown=els.filter(n=>!name(n));
+ add('AX-'+id,!els.length?'해당 없음':unknown.length?'수동 확인':'정상',els.length+'개 중 이름 근거 미발견 '+unknown.length+'개',unknown.length?unknown:els)}
+ let repeats=[...ids.values()].filter(g=>g.length>1).flat();add('AX-007',repeats.length?'오류':'정상',repeats.length+'개 요소',repeats);
+ const aria=q('*').filter(n=>Array.from(n.attributes).some(a=>a.name.startsWith('aria-'))),bad=[];
+ for(const n of aria)for(const {name:k,value:v} of n.attributes){
+ if(/^(aria-(labelledby|describedby|controls|owns|activedescendant|details|errormessage|flowto))$/.test(k)&&(!v.trim()||refsOf(n,k).some(s=>!ids.has(s)))||/^aria-(hidden|expanded|selected|disabled|required|modal|atomic|busy|multiline|multiselectable|readonly)$/.test(k)&&!['true','false','undefined'].includes(v)||/^aria-(pressed|checked)$/.test(k)&&!['true','false','mixed','undefined'].includes(v)){bad.push(n);break}}
+ add('AX-008',!aria.length?'해당 없음':bad.length?'주의':'정상',aria.length+'개 요소 · 기초 값·참조 후보 '+bad.length+'개',bad);
+ const marks=q('header,main,footer,nav,aside,article,section,[role="main"],[role="navigation"],[role="banner"],[role="contentinfo"]');
+ add('AX-009',q('main,[role="main"]').length===1?'정상':'수동 확인',marks.map(n=>tag(n)+(attr(n,'role')?' ['+attr(n,'role')+']':'')).join(', ')||'미발견',marks);
+ add('AX-010','미검사','실제 화면 및 상호작용 검사 필요');
+}
+
+function inspect(source,pageURL,pageType,selector=''){
+ if(!source.trim())throw Error('검사할 HTML 소스를 입력해 주세요.');
+ if(pageURL&&!urlOf(pageURL))throw Error('페이지 URL은 http 또는 https 절대 주소로 입력해 주세요.');
+ const ctx=parseSource(source),d=ctx.doc,body=d.querySelector('body'),els=all(d,'*').filter(n=>!n.closest('svg,math,template'));
+ const q=s=>els.filter(n=>n.matches(s)),results=[];
+ function add(id,status,value,nodes=[],guidance={}){
+ const rule=rules[id];if(!rule?.active)return;
+ const evidenceList=nodes.map(n=>n.location?n:evidence(ctx,n));
+ const needsReview=['오류','주의','수동 확인'].includes(status);
+ results.push({...rule,status,value:String(value),evidence:evidenceList,
+   possibleCause:needsReview?(guidance.possibleCause??rule.possibleCause):'',
+   recommendation:guidance.recommendation??rule.recommendation});
+ }
+ const meta=q('meta'),key=n=>(attr(n,'name')||attr(n,'property')).trim().toLowerCase(),metaFor=k=>meta.filter(n=>key(n)===k),val=n=>attr(n,'content').trim();
+ const titles=q('title'),descs=metaFor('description'),title=titles[0]?.textContent.trim()||'',desc=val(descs[0]);
+ const ok=(cond)=>cond?'정상':'주의';
+ add('SEO-001',ok(title),title?title+' · '+[...title].length+'자':titles.length?'첫 title 요소의 텍스트가 비어 있음':'title 요소 미발견',titles);
+ add('SEO-002',titles.length>1?'오류':titles.length?'정상':'해당 없음',titles.length+'개',titles);
+ add('SEO-003',ok(desc),desc?desc+' · '+[...desc].length+'자':descs.length?'첫 description 선언에 content 값 없음':'description 선언 미발견',descs);
+ add('SEO-004',descs.length>1?'주의':descs.length?'정상':'해당 없음',descs.length+'개',descs);
+ const empty=meta.filter(n=>key(n)&&!val(n)),seen=new Set(),dups=meta.filter(n=>{if(!key(n)||/^(og:(image|audio|video)|article:tag)/.test(key(n)))return false;
+ const k=key(n)+'\n'+val(n);if(seen.has(k))return true;seen.add(k);return false});
+ add('SEO-005',ok(!empty.length),empty.length+'개 빈 값',empty);add('SEO-006',ok(!dups.length),dups.length+'개 반복',dups);
+ const doctype=ctx.tokens.filter(r=>r.name==='!doctype');add('SEO-007',ok(doctype.length===1),doctype.length+'개',doctype);
+ const frame=ctx.tokens.filter(r=>['head','body','html'].includes(r.name)),starts=frame.filter(r=>!r.closing);
+ const seq=frame.map(r=>(r.closing?'/':'')+r.name),order=['html','head','/head','body','/body','/html'];
+ const repeated=new Set(seq).size!==seq.length,wrong=seq.some((x,i)=>i&&order.indexOf(seq[i-1])>order.indexOf(x));
+ add('SEO-008',repeated||wrong?'주의':starts.length<3?'수동 확인':'정상','원본 '+(seq.join(' → ')||'명시 태그 없음')+' / 보정 후 html · head · body',frame);
+ const misplaced=els.filter(n=>n.matches('title,meta,link')&&(tag(n)==='title'||tag(n)==='meta'&&key(n)||attr(n,'rel').toLowerCase().split(/\s+/).includes('canonical'))&&!n.hasAttribute('itemprop')&&(n.closest('body')||ctx.map.get(n)?.zone==='body'));
+ add('SEO-009',ok(!misplaced.length),misplaced.length+'개 본문 위치',misplaced);
+ const hs=q(headSel),h1=q('h1'),badH=hs.filter((n,i)=>!visibleText(n)&&!n.querySelector('img[alt]')||i&&+tag(n)[1]>+tag(hs[i-1])[1]+1);
+ add('SEO-010',h1.length===1?'정상':'수동 확인',h1.length+'개 · '+h1.map(n=>visibleText(n)||attr(n.querySelector('img'),'alt')||'(빈 값)').join(' / '),h1);
+ add('SEO-011',hs.length?ok(!badH.length):'수동 확인',hs.length+'개 제목 · 점검 '+badH.length+'개',badH.length?badH:hs);
+ const rel=(n,k)=>attr(n,'rel').toLowerCase().split(/\s+/).includes(k);
+ const can=q('link').filter(n=>rel(n,'canonical')),href=attr(can[0],'href'),base=urlOf(attr(d.querySelector('base[href]'),'href'),pageURL)||pageURL,canonical=urlOf(href,base);
+ add('SEO-012',can.length===1?'정상':can.length?'주의':'수동 확인',can.length+'개',can);
+ add('SEO-013',!can.length?'해당 없음':urlOf(href)?'정상':!href||/^\w+:/.test(href)&&!canonical?'주의':'수동 확인',href||'값 없음',can);
+ let comparisonGuidance={};
+ if(!pageURL)comparisonGuidance={recommendation:'Overview의 페이지 URL에 실제 페이지의 전체 주소를 입력한 뒤 다시 분석하세요.'};
+ else if(!canonical||can.length!==1)comparisonGuidance={
+   possibleCause:'대표 주소 설정이 비어 있거나 여러 템플릿이 canonical을 출력해 비교 기준을 하나로 정하기 어려울 수 있습니다.',
+   recommendation:'Canonical 선언과 형식 항목에서 선언 개수와 href를 확인하고, 의도한 대표 주소 하나를 지정한 뒤 다시 비교하세요.'};
+ add('SEO-014',!pageURL?'미검사':!canonical||can.length!==1?'수동 확인':urlOf(pageURL)===canonical?'정상':'수동 확인',[pageURL||'페이지 URL 미입력',canonical||'대표 주소 미결정'].join(' ↔ '),can,comparisonGuidance);
+ const robots=meta.filter(n=>/^(robots|googlebot(?:-news)?|bingbot)$/.test(key(n)));
+ const dirs=n=>val(n).toLowerCase().split(/[\s,]+/).flatMap(t=>t==='none'?['noindex','nofollow']:t==='all'?['index','follow']:[t]);
+ const targets=[...new Set(robots.map(key))],conflict=targets.filter(t=>{const list=new Set(robots.filter(n=>[t,'robots'].includes(key(n))).flatMap(dirs));return list.has('index')&&list.has('noindex')||list.has('follow')&&list.has('nofollow')});
+ add('SEO-015',robots.some(n=>dirs(n).some(t=>['noindex','nofollow'].includes(t)))?'수동 확인':robots.length?'정상':'해당 없음',robots.map(n=>key(n)+' = '+val(n)).join(' / ')||'명시 지시 없음',robots);
+ add('SEO-016',!robots.length?'해당 없음':ok(!conflict.length),conflict.join(', ')||'상충 조합 미발견',robots);
+ const langs=q('link[hreflang]'),badLang=langs.filter(n=>{let lang=attr(n,'hreflang');try{if(lang!=='x-default')Intl.getCanonicalLocales(lang);return !lang||!rel(n,'alternate')||!urlOf(attr(n,'href'))}catch{return true}});
+ add('SEO-017',langs.length?ok(!badLang.length):'해당 없음',langs.length+'개 선언 · 형식 확인 '+badLang.length+'개',badLang.length?badLang:langs);
+ const paths=q('[src],[href]'),abs=paths.filter(n=>urlOf(attr(n,'src')||attr(n,'href'))),relative=paths.filter(n=>{let s=attr(n,'src')||attr(n,'href');return s&&!/^[a-z][\w+.-]*:|^#/i.test(s)});
+ add('SEO-018',paths.length?'정상':'해당 없음','절대 '+abs.length+' · 상대 '+relative.length+' · 기타 '+(paths.length-abs.length-relative.length),relative.slice(0,15));
+ const lang=attr(d.documentElement,'lang');add('SEO-019',ok(clean(lang)),lang||'미발견',[d.documentElement]);
+ const bodyText=visibleText(body),schema=schemaAnalysis(ctx,base,bodyText,add),content=analyzeContent(ctx,pageType,selector);
+ const social=Object.create(null);for(const n of meta){const k=key(n);if(k.startsWith('og:image:')&&!socialKeys.includes(k))(social[k]??=[]).push(val(n))}socialKeys.forEach((k,i)=>{const ns=metaFor(k);social[k]=ns.map(val);const extra=k.startsWith('og:image:');
+ let state=!ns.length?(extra||k==='og:site_name'?'해당 없음':'주의'):ns.some(n=>!val(n))?'주의':ns.length>1?(k==='og:image'||extra?'수동 확인':'주의'):'정상';
+ let guidance={};
+ if(ns.length>1){
+   const images=k==='og:image'||extra;
+   guidance={
+     possibleCause:images?'이미지 후보를 여러 개 제공했거나 이미지별 메타 묶음이 반복 출력됐을 수 있습니다.':'테마와 공유 설정이 각각 '+k+' 값을 출력했을 수 있습니다.',
+     recommendation:images?'각 og:image와 뒤따르는 이미지 속성을 묶음별로 대조하세요. 원하는 후보를 우선순위 순서로 두고 빈 값과 의도하지 않은 중복을 정리하세요.':'원문의 '+k+' 값을 대조하고 사용할 값을 한 곳에서 한 번만 출력하세요.'};
+ }
+ const observation=ns.length?ns.length+'개 선언 · '+ns.map(n=>val(n)||'(빈 값)').join(' / '):'미발견';
+ add('SOC-'+String(i+1).padStart(3,'0'),state,observation,ns,guidance)});
+ const coverageCount=content.coverage.filter(x=>x.status==='발견').length;
+ const aeo=[
+ [content.bodyChars>0,content.bodyChars+'자',[]],[content.sections.some(s=>s.level===1)&&content.sections.some(s=>s.level>1),content.sections.filter(s=>s.level).length+'개 제목',hs],
+ [content.question.length,content.question.length+'개',content.question],[content.faq||schema.entities.some(e=>e.types.includes('FAQPage')),content.faq?'질문·답변 연결':schema.entities.some(e=>e.types.includes('FAQPage'))?'FAQPage 선언':'미발견',content.faq?[content.faq]:[]],
+ [content.definition.length,content.definition.length+'개 예시',content.definition],...aeoKeys.slice(5,11).map(k=>[content.hits[k],content.hits[k]?.text||'미발견',content.hits[k]?[content.hits[k]]:[]]),
+ [content.sections.some(s=>s.list+s.table),'리스트 '+content.sections.reduce((n,s)=>n+s.list,0)+' · 표 '+content.sections.reduce((n,s)=>n+s.table,0),[]],
+ [coverageCount===content.coverage.length,coverageCount+' / '+content.coverage.length+'개 발견',content.coverage.filter(x=>x.location)],
+ [schema.compared.length&&!schema.unmatched.length,schema.compared.length+'개 비교 · 미일치 후보 '+schema.unmatched.length,schema.unmatched.length?schema.unmatched:schema.compared]];
+ aeo.forEach(([pass,value,nodes],i)=>add('AEO-'+String(i+1).padStart(3,'0'),pass?'정상':i===13&&!schema.compared.length?'해당 없음':'수동 확인',value,nodes));
+ accessibility(ctx,q,hs,badH,lang,add);
+ add('EXT-001','미검사','HTML 입력만으로 확인할 수 없음');
+ return {versions:{...versions},date:new Date().toISOString(),pageURL,pageType,title,description:desc,canonical,selector,results,content,schema,social};
+}
+
+const states=['정상','오류','주의','수동 확인','해당 없음','미검사'];
+function summarize(rows){return Object.fromEntries(states.map(s=>[s,rows.filter(r=>r.status===s).length]))}
+function reportText(r){return ['SEO · AEO Inspector',r.title||'(제목 없음)',r.pageURL||'URL 미입력',r.pageType,localDate(r.date),Object.entries(r.versions).map(([k,v])=>k+' '+v).join(' · '),...r.results.map(x=>['',['['+x.status+']',x.id,x.name].join(' '),'확인된 사실 · '+x.value,'검사 기준 · '+x.condition,...x.evidence.map(e=>e.location+' '+e.original),
+ x.possibleCause&&'추정 원인 · '+x.possibleCause,(x.possibleCause||x.status==='미검사')&&'확인·해결 방법 · '+x.recommendation,x.sourceUrl].filter(Boolean).join('\n')),'','Content Reader',r.content.text,'',...r.content.coverage.map(x=>x.status+' · '+x.name+' '+(x.text||''))].join('\n')}
+const localDate=s=>new Date(s).toLocaleString('ko-KR');
+async function copyText(value){try{await navigator.clipboard.writeText(value)}catch{const t=document.createElement('textarea');t.value=value;document.body.append(t);t.select();const ok=document.execCommand('copy');t.remove();if(!ok)throw Error('브라우저가 복사를 허용하지 않았습니다. 결과를 선택해 복사해 주세요.')}}
+function downloadReport(r){const u=URL.createObjectURL(new Blob([JSON.stringify(r,null,2)],{type:'application/json'}));const a=document.createElement('a');a.href=u;a.download='inspector-'+r.date.replace(/[:.]/g,'-')+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(u),1000)}
+
+const $=id=>document.getElementById(id),V=$('view'),e=esc;
+let report=null,current=0,mode='Reader',filter='전체',editing=false,analyzedSource='';
+const intros=['한 페이지의 SEO 설정과 콘텐츠 구조를 한눈에 확인하세요.','원본 선언과 파싱 후 문서 구조를 함께 검토합니다.','JSON-LD의 엔티티, 참조와 속성을 살펴봅니다.','입력한 메타 정보로 검색 스니펫과 공유 카드를 구성합니다.','텍스트에서 질문에 답할 수 있는 정보 요소를 찾습니다.','디자인 요소를 걷어내고 본문과 정보 구조를 읽습니다.','HTML 소스에 나타난 접근성 근거를 점검합니다.','검사 규칙의 출처, 적용 조건과 변경 이력을 확인합니다.'];
+const icons=['M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z','M8 6l-6 6 6 6 M16 6l6 6-6 6 M14 3l-4 18','M9 3H6v7l-3 2 3 2v7h3 M15 3h3v7l3 2-3 2v7h-3','M3 4h18v14H9l-5 3v-3H3z M7 8h10 M7 12h7','M3 17h3l4-11 4 13 3-8h4','M3 4q5-2 9 1 4-3 9-1v15q-5-2-9 1-4-3-9-1z M12 5v15','M10 4a2 2 0 1 0 4 0 2 2 0 1 0-4 0 M3 9l9 2 9-2 M12 11v4l-5 6 M12 15l5 6','M4 3h4v18H4z M10 3h4v18h-4z M16 5l4-1 3 16-4 1z'];
+const btn=(a,label)=>'<button type="button" data-act="'+a+'">'+e(label)+'</button>';
+const pill=s=>'<span class="pill s'+states.indexOf(s)+'">'+e(s)+'</span>';
+const note=s=>'<p class="note">'+e(s)+'</p>';
+const table=(headers,rows)=>'<div class="tablebox"><table><thead><tr>'+headers.map(h=>'<th scope="col">'+e(h)+'</th>').join('')+'</tr></thead><tbody>'+rows.map(r=>'<tr>'+r.map(c=>'<td>'+c+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>';
+const dl=pairs=>'<dl>'+pairs.map(([k,v])=>'<dt>'+e(k)+'</dt><dd>'+v+'</dd>').join('')+'</dl>';
+const link=u=>Object.values(refs).some(x=>x[1]===u)?'<a target="_blank" rel="noopener noreferrer" href="'+e(u)+'">공식 문서 ↗</a>':'개별 공식 출처 없음';
+function evidenceHTML(x){return '<div><b>'+e(x.location)+'</b><pre>'+e(x.original||x.text||'원문 없음')+'</pre></div>'}
+function finding(r){
+ const rows=[['확인된 사실',e(r.value)]];
+ if(r.evidence.length)rows.push(['원문 근거','<details><summary>발견 위치 · '+r.evidence.length+'건</summary>'+r.evidence.map(evidenceHTML).join('')+'</details>']);
+ if(r.possibleCause)rows.push(['추정 원인',e(r.possibleCause)]);
+ if(r.possibleCause||r.status==='미검사')rows.push(['확인·해결 방법',e(r.recommendation)]);
+ rows.push(['검사 기준',e(r.condition)],['기준 분류',e(r.criterionType)],['참고 문서',link(r.sourceUrl)]);
+ return '<details class="finding"><summary>'+pill(r.status)+'<span>'+e(r.name)+'</span><small class="muted">'+e(r.id)+'</small></summary><div class="detail">'+dl(rows)+btn('copyrule-'+r.id,'이 항목 복사')+'</div></details>';
+}
+function metrics(counts,total){return '<div class="metrics">'+[['전체 항목',total],...Object.entries(counts)].map(([k,v])=>'<div class="metric"><span>'+e(k)+'</span><strong>'+v+'</strong></div>').join('')+'</div>'}
+function overview(){if(!report)return '<h2>검사 현황</h2><div class="empty">HTML을 분석하면 상태별 건수와 우선 수정 항목이 여기에 표시됩니다.</div>';
+ const r=report,counts=summarize(r.results),groups=menu.filter(c=>r.results.some(x=>x.category===c));
+ const priorities=r.results.filter(x=>['오류','주의'].includes(x.status)).sort((a,b)=>states.indexOf(a.status)-states.indexOf(b.status));
+ return '<h2>'+e(r.title||'(제목 미발견)')+'</h2>'+note([r.pageType,r.pageURL||'URL 미입력',localDate(r.date)].join(' · '))+metrics(counts,r.results.length)+'<h2>카테고리별 현황</h2>'+table(['검사 영역',...states],groups.map(c=>[btn('nav-'+menu.indexOf(c),c),...Object.values(summarize(r.results.filter(x=>x.category===c))).map(String)]))+'<h2>우선 수정 항목</h2>'+(priorities.map(finding).join('')||note('오류·주의 항목이 없습니다.'))+'<div class="actions">'+btn('copy','결과 복사')+btn('download','JSON 다운로드')+btn('reset','검사 초기화')+'</div>'}
+function ruleList(){const rows=report.results.filter(x=>x.category===menu[current]);return '<h2>검사 결과</h2><label>상태 필터<select id="filter">'+['전체',...states].map(s=>'<option '+(filter===s?'selected':'')+'>'+s+'</option>').join('')+'</select></label>'+((filter==='전체'?rows:rows.filter(r=>r.status===filter)).map(finding).join('')||note('해당 상태의 결과가 없습니다.'))}
+function jsonTree(v,key='$',depth=0){if(v===null||typeof v!=='object')return '<div class="tree"><b>'+e(key)+'</b> '+e(JSON.stringify(v))+'</div>';
+ const entries=Object.entries(v);return '<details class="tree" '+(!depth?'open':'')+'><summary>'+e(key)+' · '+(Array.isArray(v)?'배열':'객체')+' '+entries.length+'</summary>'+entries.map(([k,x])=>jsonTree(x,k,depth+1)).join('')+'</details>'}
+function schemaView(){return note('유형별 속성은 자체 점검 목록입니다. Schema.org 어휘 확인과 Google 리치 결과별 자격 심사는 별도이며 노출을 보장하지 않습니다.')+report.schema.blocks.map((b,i)=>'<h2>JSON-LD '+b.index+'</h2>'+note(b.location+' · '+(b.types.join(', ')||'유형 미발견'))+(b.error?'<pre>'+e(b.error)+'</pre>':jsonTree(b.data))+(b.refs.length?table(['구분','@id','경로'],b.refs.map(x=>[e(x.kind),e(x.id),e(x.path)])):'')+'<details class="block"><summary>원본 코드</summary><pre>'+e(b.source)+'</pre>'+btn('code-'+i,'코드 복사')+'</details>').join('')+ruleList()}
+function socialView(){const m=k=>report.social[k]?.[0]||'';return note('자체 시뮬레이션입니다. 플랫폼별 표시 결과는 달라질 수 있습니다.')+'<div class="grid2"><section><h2>검색 스니펫</h2><div class="preview">'+note(report.pageURL||report.canonical||'주소 미입력')+'<h3>'+e(report.title||'제목 미발견')+'</h3><p>'+e(report.description||'설명 미발견')+'</p></div></section><section><h2>SNS 공유 카드</h2><div class="preview"><div class="placeholder">OG 이미지 위치'+note(m('og:image')||'이미지 URL 미발견')+'</div>'+note(m('og:site_name')||m('og:url'))+'<h3>'+e(m('og:title')||report.title||'제목 미발견')+'</h3><p>'+e(m('og:description')||report.description||'설명 미발견')+'</p></div></section></div>'+(Object.keys(report.social).some(k=>!socialKeys.includes(k))?'<h2>추가 이미지 속성</h2>'+table(['속성','값'],Object.entries(report.social).filter(([k])=>!socialKeys.includes(k)).map(([k,v])=>[e(k),e(v.join(' / '))])):'')+ruleList()}
+const allowedReader=new Set('div section article address h1 h2 h3 h4 h5 h6 p ol ul li dl dt dd table caption thead tbody tfoot tr td th blockquote pre code strong em figure figcaption span'.split(' '));
+function renderReader(n){if(typeof n==='string')return e(n);if(n.tag==='img')return '<span class="imag">'+e(readFormat(n))+'</span>';if(n.tag==='br')return ' <br>';
+ const t=allowedReader.has(n.tag)?n.tag:'span';return '<'+t+(n.tag==='a'?' class="link"':'')+'>'+n.children.map(renderReader).join('')+'</'+t+'>'}
+const bar=(label,v,max)=>'<div class="barlabel"><span>'+e(label)+'</span><span>'+v.toLocaleString()+'자</span></div><div class="meter"><i style="width: '+(100*v/Math.max(1,max))+'%"></i></div>';
+function structure(c){const total=c.bodyChars+c.commonChars,maxChars=c.sections.reduce((max,s)=>Math.max(max,s.chars),1);return '<h2>텍스트 분포</h2>'+bar('추출 본문',c.bodyChars,total)+bar('공통 영역',c.commonChars,total)+'<h2>제목 구조와 섹션 구성</h2>'+note('각 수치는 해당 제목부터 다음 제목 직전까지 집계합니다. 이미지 집중 후보는 이미지 2개 이상, 텍스트 80자 미만인 구간입니다.')+table(['제목 트리','본문 분량','문단','이미지','리스트','표','FAQ','alt 누락 / 빈 값'],c.sections.map(s=>['<span style="padding-left: '+Math.max(0,(s.level-1)*11)+'px">'+(s.level?'H'+s.level+' · ':'')+e(s.title)+'</span>',bar('',s.chars,maxChars),s.p,s.img+(s.img>=2&&s.chars<80?' · 집중 후보':''),s.list,s.table,s.faq,s.missingAlt+' / '+s.emptyAlt]))+'<h2>주요 단어 빈도</h2>'+note(c.words.map(([w,n])=>w+' ('+n+')').join(' · ')||'집계할 단어 없음')+'<h2>콘텐츠 정보 지도</h2>'+table(['정보','추출 원문','발견 위치'],Object.keys(infoSelectors).map(k=>[e(k),e(c.hits[k]?.text||'미발견'),e(c.hits[k]?.location||'—')]))}
+function contentView(){let c=report.content;
+ return '<form id="selectorForm"><div class="fields"><label class="selectorField">본문 CSS 선택자<input id="selector" value="'+e(report.selector)+'" placeholder="자동 추출 · 예: #content, .article-body"></label><button>본문 적용</button></div></form>'+note('분석 영역 · '+c.method+'  /  도구 자체 추출 결과이며 실제 렌더링과 다를 수 있습니다.')+'<div class="tabs">'+['Reader','Structure','Coverage'].map(k=>'<button data-act="mode-'+k+'" aria-pressed="'+(mode===k)+'">'+k+' Mode</button>').join('')+'</div>'+(mode==='Reader'?'<div class="actions">'+btn('text','본문 텍스트 복사')+btn('markdown','Markdown 복사')+'</div><div class="reader">'+(c.text?renderReader(c.tree):note('추출된 본문이 없습니다.'))+'</div>':mode==='Structure'?structure(c):'<h2>'+e(report.pageType)+' 구성 체크리스트</h2>'+note('단어와 HTML 구조를 기준으로 탐지합니다. 내용의 완전성 및 의학적 정확성은 직접 확인하세요.')+table(['구성 요소','탐지','근거와 원문','위치'],c.coverage.map(x=>[e(x.name),e(x.status),e([x.why,x.text].filter(Boolean).join(' · ')||'일치하는 근거 없음'),e(x.location||'—')])));}
+function resources(){return '<h2>버전 정보</h2>'+table(['구성','버전'],Object.entries(versions).map(([k,v])=>[e(k),e(v)]))+note('공식 문서를 검토한 후 규칙과 변경 이력을 수동 갱신합니다.')+'<h2>참고 문서</h2>'+Object.values(refs).map(([name,url])=>'<details class="block"><summary>'+e(name)+'</summary><p>'+link(url)+' · '+e(url)+'</p></details>').join('')+'<h2>검사 기준과 변경 이력</h2>'+Object.values(rules).map(r=>'<details class="block"><summary><span class="numeric">'+e(r.id)+'</span>'+e(r.name)+'</summary><div class="detail">'+dl([['카테고리',e(r.category)],['규칙 버전',e(r.version)],['상태',r.active?'활성':'비활성'],['기준 분류',e(r.criterionType)],['검토 시 심각도',e(r.severity)],['검사 조건',e(r.condition)],['등록 / 마지막 검토',r.createdAt+' / '+r.reviewedAt],['출처',link(r.sourceUrl)],['변경 이력',r.history.map(h=>e(h.date+' · '+h.version+' · '+h.reason)).join(' / ')]])+'</div></details>').join('')}
+function render(){const name=menu[current];$('crumb').textContent=$('heading').textContent=name;$('intro').textContent=intros[current];$('inputPanel').hidden=current===7||(!editing&&!!report)||current!==0&&!editing;$('edit').hidden=!report||editing||current===7;
+ $('printTools').hidden=!report;
+ $('nav').innerHTML=menu.map((m,i)=>'<button data-act="nav-'+i+'" '+(current===i?'aria-current="page"':'')+'><svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+icons[i]+'"/></svg>'+m+'</button>').join('');
+ V.innerHTML=current===7?resources():current===0?overview():!report?'<div class="empty">페이지를 분석하면 이 영역의 결과를 확인할 수 있습니다. '+btn('nav-0','HTML 입력으로 이동')+'</div>':current===2?schemaView():current===3?socialView():current===5?contentView():(current===4?note('규칙 기반 탐지로 의미·전문성이나 AI 검색 순위를 판단할 수 없습니다. Google 생성형 검색용 필수 llms.txt 또는 특수 마크업 검사는 없습니다.'): '')+ruleList();}
+function msg(s){$('message').textContent=s}
+function actNav(i){current=i;editing=false;filter='전체';msg('');render();window.scrollTo(0,0);$('workspace').focus({preventScroll:true})}
+document.addEventListener('click',async ev=>{let action=ev.target.closest('button')?.dataset.act;if(!action)return;
+ try{if(action.startsWith('nav-')){actNav(Number(action.slice(4)));return}if(action.startsWith('mode-')){mode=action.slice(5);render();V.querySelector('[aria-pressed="true"]')?.focus();return}
+ if(action==='reset'){$('printScope').value='all';report=null;analyzedSource='';$('source').value='';$('url').value='';$('type').value='일반 페이지';mode='Reader';actNav(0);$('source').focus();return}
+ if(action==='download'){downloadReport(report);msg('JSON 리포트를 생성했습니다.');return}
+ let value=action.startsWith('copyrule-')?JSON.stringify({date:report.date,versions:report.versions,result:report.results.find(r=>r.id===action.slice(9))},null,2):action.startsWith('code-')?report.schema.blocks[Number(action.slice(5))].source:action==='copy'?reportText(report):action==='text'?report.content.text:report.content.markdown;
+ await copyText(value);msg('클립보드에 복사했습니다.')}catch(err){msg(err.message)}});
+document.addEventListener('change',ev=>{if(ev.target.id==='filter'){filter=ev.target.value;render();$('filter').focus()}});
+$('inputForm').addEventListener('submit',ev=>{ev.preventDefault();try{const next=inspect($('source').value,$('url').value.trim(),$('type').value);report=next;analyzedSource=$('source').value;mode='Reader';actNav(0);msg('분석 완료 · '+next.results.length+'개 검사 항목')}catch(err){msg(err.message)}});
+V.addEventListener('submit',ev=>{if(ev.target.id!=='selectorForm')return;ev.preventDefault();try{report=inspect(analyzedSource,report.pageURL,report.pageType,$('selector').value.trim());render();msg('본문 영역과 관련 검사 결과를 갱신했습니다.')}catch(err){msg(err.message)}});
+$('edit').onclick=()=>{editing=true;render();$('source').focus()};
+$('sample').onclick=()=>{if($('source').value.trim()&&!confirm('현재 입력란을 예시 HTML로 바꿀까요?'))return;$('source').value=sampleHTML;$('type').value='질환 소개';$('url').value='https://example.com/knee';msg('가상 의료기관 예시를 입력했습니다. 분석 실행을 눌러 주세요.')};
+$('type').innerHTML=Object.keys(coverageTypes).map(k=>'<option>'+k+'</option>').join('');$('type').value='일반 페이지';
+$('versions').innerHTML='App '+versions.app+'<div>Ruleset '+versions.ruleset+'</div>';render();
+
+// The print tree is built from the analysis, independently of open panels and filters.
+function printSummary(r, items, issuesOnly) {
+ const counts = summarize(r.results);
+ const categories = menu.filter(name => r.results.some(item => item.category === name));
+ let offset = 0;
+ const bars = states.map((status, index) => {
+   const width = counts[status];
+   const rect = '<rect class="tone-'+index+'" x="'+offset+'" width="'+width+'" height="1"/>';
+   offset += width;
+   return rect;
+ });
+ const chart = '<svg class="summary-chart" aria-hidden="true" viewBox="0 0 '+(r.results.length || 1)+' 1" preserveAspectRatio="none">'+bars.join('')+'</svg>';
+ const legend = states.map((status, i) => '<div><span class="tone-'+i+'">'+status+'</span><strong>'+counts[status]+'</strong></div>').join('');
+ const rows = categories.map(name => [esc(name), ...Object.values(summarize(r.results.filter(item => item.category === name))).map(String)]);
+ return '<header class="report-title"><div class="report-byline"><b>SEO · AEO Inspector</b><span>'+ (issuesOnly?'문제 항목만 · 오류·주의':'전체 보고서')+'</span></div>'+
+   '<h1>페이지 검사 보고서</h1><p>'+esc(r.title || '제목 미발견')+'</p></header>'+
+   dl([['검사 대상 URL',esc(r.pageURL || '미입력')],['검사 일시',esc(localDate(r.date))],['페이지 유형',esc(r.pageType)],
+     ['검사 기준 버전',esc(r.versions.ruleset)+' · Engine '+esc(r.versions.engine)+' · Coverage '+esc(r.versions.coverage)]])+
+   '<h2>검사 요약</h2><p>전체 '+r.results.length+'건 · 상세 수록 '+items.length+'건</p>'+chart+
+   '<div class="summary-counts">'+legend+'</div>'+table(['검사 영역',...states],rows);
+}
+
+function printFinding(item) {
+ const facts = [['확인된 사실',esc(item.value)],['검사 기준',esc(item.condition)]];
+ if (item.possibleCause) facts.push(['추정 원인',esc(item.possibleCause)]);
+ if (item.possibleCause || item.status === '미검사') facts.push(['확인·해결 방법',esc(item.recommendation)]);
+ const excerpts = item.evidence.map(source => '<div class="report-excerpt"><b>'+esc(source.location)+'</b><pre>'+
+   esc(source.original || source.text || '원문 없음')+'</pre></div>').join('');
+ return '<article class="report-finding"><header>'+pill(item.status)+'<h4>'+esc(item.name)+'</h4><small>'+esc(item.id)+'</small></header>'+
+   dl(facts)+(excerpts?'<h5>발견된 원문</h5>'+excerpts:'')+'</article>';
+}
+
+function printReader(r, issuesOnly) {
+ const c = r.content;
+ const coverage = issuesOnly ? c.coverage.filter(item => item.status !== '발견') : c.coverage;
+ const rows = coverage.map(item => [esc(item.name),esc(item.status),esc([item.why,item.text].filter(Boolean).join(' · ') || '일치하는 근거 없음'),esc(item.location || '—')]);
+ const checklist = '<h3>'+esc(r.pageType)+' 구성 체크리스트</h3>'+(rows.length ? table(['구성 요소','탐지','근거와 원문','위치'],rows) : '<p>추가 확인이 필요한 구성 요소가 없습니다.</p>');
+ const total = c.bodyChars+c.commonChars;
+ const distribution = '<h3>텍스트 분포</h3>'+bar('추출 본문',c.bodyChars,total)+bar('공통 영역',c.commonChars,total);
+ return '<section class="report-reader'+(issuesOnly?' compact-reader':'')+'"><h2>Content Reader</h2><p>분석 범위 · '+esc(c.method)+'</p>'+
+   (issuesOnly ? distribution : structure(c)) + checklist +
+   (issuesOnly ? '' : '<h3>추출 본문</h3><div class="reader">'+(c.text?renderReader(c.tree):'추출된 본문이 없습니다.')+'</div>')+'</section>';
+}
+
+function printReportHTML() {
+ if (!report) return '';
+ const issuesOnly = $('printScope').value === 'issues';
+ const items = issuesOnly ? report.results.filter(item => ['오류','주의'].includes(item.status)) : report.results;
+ const sections = menu.map(category => {
+   const categoryItems = items.filter(item => item.category === category);
+   if (!categoryItems.length) return '';
+   return '<section><h3 class="report-category">'+esc(category)+' <small>'+categoryItems.length+'건</small></h3>'+
+     categoryItems.map(printFinding).join('')+'</section>';
+ }).join('');
+ return printSummary(report,items,issuesOnly) +
+   '<h2>상세 검사 결과</h2>'+(sections || '<p>오류·주의 항목이 없습니다.</p>')+printReader(report,issuesOnly);
+}
+
+function savePDF() {
+ if (!report) return;
+ // Browser-added print footers use the printed document's URL. Give the
+ // report its own blank document so that URL cannot contain the local path.
+ const preview = window.open('about:blank', '_blank');
+ if (!preview) {
+   msg('PDF 저장을 위해 이 파일의 팝업을 허용한 뒤 다시 눌러 주세요.');
+   return;
+ }
+ const doc = preview.document;
+ doc.documentElement.lang = 'ko';
+ doc.title = 'SEO · AEO Inspector 검사 보고서';
+ doc.head.append(doc.importNode(document.querySelector('style'), true));
+ const article = doc.importNode($('printReport'), false);
+ article.innerHTML = printReportHTML();
+ doc.body.append(article);
+ preview.addEventListener('afterprint', () => preview.close(), {once:true});
+ preview.focus();
+ preview.print();
+}
+
+$('savePDF').addEventListener('click', savePDF);
+window.addEventListener('beforeprint', () => { $('printReport').innerHTML = printReportHTML(); });
+window.addEventListener('afterprint', () => $('printReport').replaceChildren());
+</script>
+</body></html>
