@@ -17,7 +17,7 @@ const { newer, older } = neighbors(notes, p.주소);
         <div set:html={p.html.replaceAll('src="images/', 'src="../images/')} />
       </article>
       {exps.length > 0 && <section class="rel"><h2>이걸 배운 실험</h2><ul>{exps.map(x => <li><a href={`../lab/${x.주소}.html`}><strong>{x.제목}</strong> <Badge p={x} status={x.상태} /></a></li>)}</ul></section>}
-      <nav class="pn">
+      <nav class="pn" aria-label="이전 노트와 다음 노트">
         {older ? <a href={`${older.주소}.html`}><span>← 이전 노트</span>{older.제목}</a> : <div></div>}
         {newer ? <a class="next" href={`${newer.주소}.html`}><span>다음 노트 →</span>{newer.제목}</a> : <div></div>}
       </nav>

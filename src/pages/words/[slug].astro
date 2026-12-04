@@ -28,7 +28,7 @@ const same = words.filter(w => w.분류 === p.분류 && w.주소 !== p.주소);
         </div>
         <div set:html={html} />
       </article>
-      <nav class="pn">
+      <nav class="pn" aria-label="이전 용어와 다음 용어">
         {older ? <a href={`${older.주소}.html`}><span>← 이전 용어</span>{older.이름}</a> : <div></div>}
         {newer ? <a class="next" href={`${newer.주소}.html`}><span>다음 용어 →</span>{newer.이름}</a> : <div></div>}
       </nav>

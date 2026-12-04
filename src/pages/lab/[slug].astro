@@ -19,7 +19,7 @@ const { newer, older } = neighbors(lab, p.주소);
         <div set:html={p.html.replaceAll('src="images/', 'src="../images/')} />
       </article>
       {learned.length > 0 && <section class="rel"><h2>이 실험에서 배운 것</h2><ul>{learned.map(n => <li><a href={`../notes/${n.주소}.html`}><strong>{n.제목}</strong><br><span class="mute small">{n.요약}</span></a></li>)}</ul></section>}
-      <nav class="pn">
+      <nav class="pn" aria-label="이전 실험과 다음 실험">
         {older ? <a href={`${older.주소}.html`}><span>← 이전 실험</span>{older.제목}</a> : <div></div>}
         {newer ? <a class="next" href={`${newer.주소}.html`}><span>다음 실험 →</span>{newer.제목}</a> : <div></div>}
       </nav>
