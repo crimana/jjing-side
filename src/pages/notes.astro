@@ -1,0 +1,14 @@
+---
+import Base from '../layouts/Base.astro';
+import Badge from '../components/Badge.astro';
+import { notes, fmt } from '../lib/notion.js';
+---
+<Base title="배운 것" here="notes">
+  <h1>배운 것</h1>
+  <p class="mute">헷갈렸던 걸 쉬운 말과 비유로 다시 적어둔 노트예요.</p>
+  <ul class="list">
+    {notes.map(n => (
+      <li><a href={`notes/${n.주소}.html`}><span class="num">{fmt(n.작성일)}</span><strong>{n.제목}</strong><span class="meta"><span class="mute small">{n.분류} · {n.요약}</span><Badge p={n} /></span></a></li>
+    ))}
+  </ul>
+</Base>

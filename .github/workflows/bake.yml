@@ -1,0 +1,67 @@
+# 찡냥이 옆자리 굽기
+# - 매일 새벽 4시 17분(한국 시간)에 자동으로 굽고 올려요.
+# - 급할 때는 GitHub의 Actions 탭 → "굽기" → Run workflow 버튼.
+# - 코드를 고쳐서 올려도 바로 다시 구워요.
+name: 굽기
+
+on:
+  schedule:
+    - cron: "17 19 * * *"   # UTC 19:17 = 한국 04:17
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: bake
+  cancel-in-progress: false
+
+jobs:
+  bake:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: 재료 준비
+        run: npm ci
+
+      # 노션 이미지를 매번 다시 받지 않도록 지난번 것을 꺼내 써요
+      - uses: actions/cache@v4
+        with:
+          path: public/images/notion
+          key: notion-images-${{ github.run_id }}
+          restore-keys: notion-images-
+
+      - name: 노션에서 반죽 가져오기 (발행된 글만)
+        run: node scripts/fetch-notion.mjs
+        env:
+          NOTION_TOKEN: ${{ secrets.NOTION_TOKEN }}
+
+      - name: 굽기
+        run: npm run build
+        env:
+          PREVIEW: "0"
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+
+  deploy:
+    needs: bake
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

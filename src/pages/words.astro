@@ -1,0 +1,27 @@
+---
+import Base from '../layouts/Base.astro';
+import Badge from '../components/Badge.astro';
+import CopyButton from '../components/CopyButton.astro';
+import { words } from '../lib/notion.js';
+---
+<Base title="그거 뭐라더라" here="lab">
+  <p class="crumb"><a href="lab.html">실험실</a> / <a href="lab/geugeo.html">그거 뭐라더라</a></p>
+  <h1>그거 뭐라더라</h1>
+  <p class="mute">설명하느라 헤맸던 디자인 말을 모아둔 곳이에요. 마음에 드는 카드의 프롬프트를 복사해서 AI에게 그대로 붙여넣으면 돼요.</p>
+  <div class="wgrid">
+    {words.map(w => (
+      <div class="wcard">
+        <a href={`words/${w.주소}.html`}>
+          {w.썸네일 ? <img src={w.썸네일} alt="" width="800" height="500" loading="lazy"> : <span class="noimg" aria-hidden="true"></span>}
+          <span class="wbody">
+            <span class="wtop"><span class={`chip c-${w.분류}`}>{w.분류}</span><Badge p={w} /></span>
+            <strong>{w.이름}</strong>
+            <span class="en">{w.영어}</span>
+            <span class="mute small">{w['한 줄 설명']}</span>
+          </span>
+        </a>
+        <div class="wfoot"><CopyButton text={w.프롬프트} /></div>
+      </div>
+    ))}
+  </div>
+</Base>

@@ -1,0 +1,37 @@
+---
+// 오른쪽 목차 네비게이터: 목차는 구울 때, 읽은 비율과 현재 위치는 브라우저에서
+const { toc, children } = Astro.props;
+---
+<aside class="nav">
+  <div class="box">
+    <p class="prog"><svg viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="15" class="track"/><circle cx="18" cy="18" r="15" class="bar" id="ring"/></svg><b id="pct">0%</b> 읽음</p>
+    {toc.length > 0 && <ol>
+      {toc.map((t, i) => <li><a href={`#${t.id}`} data-id={t.id}><span>{String(i + 1).padStart(2, '0')}</span>{t.text}</a></li>)}
+    </ol>}
+  </div>
+  <slot />
+</aside>
+<div class="topbar" aria-hidden="true"><i id="tbar"></i></div>
+<script is:inline>
+{
+  const ring = document.getElementById('ring'), pct = document.getElementById('pct'), tbar = document.getElementById('tbar');
+  const art = document.querySelector('article');
+  const links = [...document.querySelectorAll('.nav ol a')];
+  const heads = links.map(a => document.getElementById(a.dataset.id)).filter(Boolean);
+  const C = 2 * Math.PI * 15;
+  ring.style.strokeDasharray = C;
+  const update = () => {
+    const r = art.getBoundingClientRect(), total = r.height - innerHeight;
+    const p = Math.max(0, Math.min(1, total > 0 ? -r.top / total : 1));
+    ring.style.strokeDashoffset = C * (1 - p);
+    pct.textContent = Math.round(p * 100) + '%';
+    tbar.style.width = p * 100 + '%';
+    let cur = heads[0];
+    for (const h of heads) if (h.getBoundingClientRect().top < innerHeight * 0.3) cur = h;
+    links.forEach(a => a.toggleAttribute('aria-current', cur && a.dataset.id === cur.id));
+  };
+  addEventListener('scroll', update, { passive: true });
+  addEventListener('resize', update);
+  update();
+}
+</script>

@@ -1,0 +1,32 @@
+---
+import Base from '../layouts/Base.astro';
+import Badge from '../components/Badge.astro';
+import { notes, lab, fmt } from '../lib/notion.js';
+---
+<Base title="홈">
+  <section class="hero">
+    <div>
+      <h1>찡냥이 옆에서<br>웹을 배우고,<br>이것저것 만들어 봐요</h1>
+      <p class="lead">아직 반쯤 구운 것들이 많아요. 배운 것은 쉬운 말로 적어두고, 만든 것은 막힌 데까지 솔직하게 남겨둬요.</p>
+    </div>
+  </section>
+
+  <h2 class="cat cat-happy">실험실</h2>
+  <div class="cards">
+    {lab.map(x => (
+      <a class="card" href={`lab/${x.주소}.html`}>
+        <div><Badge p={x} status={x.상태} /></div>
+        <strong>{x.제목}</strong>
+        <span class="mute small">{x['한 줄 소개']}</span>
+        <span class="foot"><span class="num">{fmt(x.시작일)} 시작</span></span>
+      </a>
+    ))}
+  </div>
+
+  <h2 class="cat">최근 배운 것</h2>
+  <ul class="list">
+    {notes.slice(0, 5).map(n => (
+      <li><a href={`notes/${n.주소}.html`}><span class="num">{fmt(n.작성일)}</span><strong>{n.제목}</strong><span class="meta"><span class="mute small">{n.분류}</span><Badge p={n} /></span></a></li>
+    ))}
+  </ul>
+</Base>

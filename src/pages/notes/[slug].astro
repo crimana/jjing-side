@@ -1,0 +1,29 @@
+---
+import Base from '../../layouts/Base.astro';
+import Badge from '../../components/Badge.astro';
+import Navigator from '../../components/Navigator.astro';
+import { notes, labsOf, neighbors, fmt } from '../../lib/notion.js';
+export function getStaticPaths() { return notes.map(p => ({ params: { slug: p.주소 }, props: { p } })); }
+const { p } = Astro.props;
+const exps = labsOf(p);                       // 이 노트를 연결한 실험 (반대 방향 링크)
+const { newer, older } = neighbors(notes, p.주소);
+---
+<Base title={p.제목} root="../" here="notes">
+  <div class="post-grid">
+    <div>
+      <article>
+        <p><span class="num">{fmt(p.작성일)}</span> <span class="mute small">· {p.분류}</span> <Badge p={p} /></p>
+        <h1>{p.제목}</h1>
+        <div set:html={p.html.replaceAll('src="images/', 'src="../images/')} />
+      </article>
+      {exps.length > 0 && <section class="rel"><h2>이걸 배운 실험</h2><ul>{exps.map(x => <li><a href={`../lab/${x.주소}.html`}><strong>{x.제목}</strong> <Badge p={x} status={x.상태} /></a></li>)}</ul></section>}
+      <nav class="pn">
+        {older ? <a href={`${older.주소}.html`}><span>← 이전 노트</span>{older.제목}</a> : <div></div>}
+        {newer ? <a class="next" href={`${newer.주소}.html`}><span>다음 노트 →</span>{newer.제목}</a> : <div></div>}
+      </nav>
+    </div>
+    <Navigator toc={p.toc}>
+      {exps.length > 0 && <div class="side"><p>이걸 배운 실험</p>{exps.map(x => <a href={`../lab/${x.주소}.html`}>{x.제목}</a>)}</div>}
+    </Navigator>
+  </div>
+</Base>

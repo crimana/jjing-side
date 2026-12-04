@@ -1,0 +1,41 @@
+---
+import Base from '../../layouts/Base.astro';
+import Badge from '../../components/Badge.astro';
+import Navigator from '../../components/Navigator.astro';
+import CopyButton from '../../components/CopyButton.astro';
+import { words, neighbors, fmt } from '../../lib/notion.js';
+export function getStaticPaths() { return words.map(p => ({ params: { slug: p.주소 }, props: { p } })); }
+const { p } = Astro.props;
+const { newer, older } = neighbors(words, p.주소);
+// 본문 속 예시 이미지는 사이트 맨 위 기준 주소라서, 한 칸 위로(../) 맞춰줘요
+const html = p.html.replaceAll('src="images/', 'src="../images/');
+const same = words.filter(w => w.분류 === p.분류 && w.주소 !== p.주소);
+---
+<Base title={`${p.이름} · 그거 뭐라더라`} root="../" here="lab">
+  <div class="post-grid">
+    <div>
+      <article>
+        <p class="crumb"><a href="../words.html">그거 뭐라더라</a> / {p.분류}</p>
+        <p><span class={`chip c-${p.분류}`}>{p.분류}</span> <Badge p={p} /> <span class="num">{fmt(p.작성일)}</span></p>
+        <h1>{p.이름}</h1>
+        <p class="en big">{p.영어}</p>
+        <p class="mute">{p['한 줄 설명']}</p>
+        {p.썸네일 && <img class="wimg" src={`../${p.썸네일}`} alt={`${p.이름} 예시`} width="800" height="500">}
+        <div class="prompt">
+          <p class="plabel">AI에게 이렇게 말해요</p>
+          <p class="ptext">{p.프롬프트}</p>
+          <CopyButton text={p.프롬프트} big />
+        </div>
+        <div set:html={html} />
+      </article>
+      <nav class="pn">
+        {older ? <a href={`${older.주소}.html`}><span>← 이전 용어</span>{older.이름}</a> : <div></div>}
+        {newer ? <a class="next" href={`${newer.주소}.html`}><span>다음 용어 →</span>{newer.이름}</a> : <div></div>}
+      </nav>
+    </div>
+    <Navigator toc={p.toc}>
+      <div class="side"><p>프롬프트만 가져가기</p><CopyButton text={p.프롬프트} /></div>
+      {same.length > 0 && <div class="side"><p>같은 {p.분류} 용어</p>{same.map(w => <a href={`${w.주소}.html`}>{w.이름}</a>)}</div>}
+    </Navigator>
+  </div>
+</Base>

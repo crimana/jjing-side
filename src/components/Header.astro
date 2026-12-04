@@ -1,0 +1,11 @@
+---
+// 모든 페이지가 같이 쓰는 헤더. 사이트 이름은 정해지면 여기 한 곳만 바꾸면 돼요.
+const { root = '', here = '' } = Astro.props;
+---
+<header class="head">
+  <a class="logo" href={`${root}index.html`}>찡냥이 옆자리</a>
+  <nav>
+    <a href={`${root}notes.html`} aria-current={here === 'notes' ? 'page' : undefined}>배운 것</a>
+    <a href={`${root}lab.html`} aria-current={here === 'lab' ? 'page' : undefined}>실험실</a>
+  </nav>
+</header>

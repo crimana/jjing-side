@@ -1,0 +1,6 @@
+---
+import { PREVIEW, statusKey } from '../lib/notion.js';
+const { p, status } = Astro.props;
+---
+{status && <span class={`st st-${statusKey(status)}`}>{status}</span>}
+{PREVIEW && !p.발행 && <span class="draft">초안</span>}

@@ -1,0 +1,9 @@
+---
+// 프롬프트 복사 버튼. 복사할 문장은 구울 때 data-copy에 넣어두고,
+// 누르는 순간 방문자 브라우저가 클립보드에 넣어요. 서버는 필요 없어요.
+const { text, label = '프롬프트 복사', big = false } = Astro.props;
+---
+<button type="button" class:list={['copy', { big }]} data-copy={text}>
+  <svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16"><rect x="8" y="8" width="12" height="12" rx="3"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg>
+  <span>{label}</span>
+</button>

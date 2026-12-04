@@ -1,0 +1,7 @@
+node_modules/
+dist/
+.astro/
+# 노션에서 가져온 글(초안이 섞일 수 있음)과 이미지는 저장소에 안 올려요. 구울 때마다 새로 가져와요.
+data/
+public/images/notion/
+.env
