@@ -9,18 +9,18 @@ const { title, root = '', here = '' } = Astro.props;
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>{title} · 찡냥이 옆자리</title>
+<title>{title} · 찡냐니 옆자리</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500&display=swap" rel="stylesheet">
 <link rel="preload" href={`${root}fonts/suite.woff2`} as="font" type="font/woff2" crossorigin>
 <style set:html={`@font-face{font-family:"SUITE";font-weight:300 900;font-display:swap;src:url("${root}fonts/suite.woff2") format("woff2")}`}></style>
 <style is:global>
-/* VOICE: 찡냥이 옆에서 쉬엄쉬엄 배우고 적는 곳. 파는 페이지가 아니라 과정
+/* VOICE: 찡냐니 옆에서 쉬엄쉬엄 배우고 적는 곳. 파는 페이지가 아니라 과정
    IDEA: 흰 종이 위에 사는 주황 픽셀 고양이
-   PICTURE: 홈의 손 흔드는 찡냥이, 소제목마다 작은 픽셀 찡냥이, 글보기의 오른쪽 목차
-   COLOUR and TYPE: 흰 바탕, 진한 갈색 글자, 분홍 하나, 주황은 찡냥이 몫. 스위트(SUITE) 하나로 제목과 본문, 숫자만 Plex Mono
-   LAYOUT: 좁은 헤더, 홈은 글+찡냥이, 글보기는 본문+오른쪽 네비게이터 */
+   PICTURE: 홈의 손 흔드는 찡냐니, 소제목마다 작은 픽셀 찡냐니, 글보기의 오른쪽 목차
+   COLOUR and TYPE: 흰 바탕, 진한 갈색 글자, 분홍 하나, 주황은 찡냐니 몫. 스위트(SUITE) 하나로 제목과 본문, 숫자만 Plex Mono
+   LAYOUT: 좁은 헤더, 홈은 글+찡냐니, 글보기는 본문+오른쪽 네비게이터 */
 :root{color-scheme:light dark;
 --bg:light-dark(#ffffff,#17130f);--panel:light-dark(#ffffff,#211b16);--soft:light-dark(#fbf5ef,#2a221c);
 --ink:light-dark(#2b211c,#f3e9de);--mute:light-dark(#6f6359,#b7a493);--line:light-dark(#efe6dc,#3a3029);
@@ -48,7 +48,7 @@ h2{font-weight:700;font-size:24px;line-height:1.35;margin:44px 0 12px}
 main:focus{outline:none}
 footer{max-width:1120px;margin:64px auto 0;padding:24px max(5vw,16px) 48px;border-top:1px solid var(--line);font-size:14px;color:var(--mute)}
 
-/* 픽셀 찡냥이 소제목 아이콘: 작은 PNG를 CSS 안에 직접 넣어서 어느 페이지에서나 같은 주소로 보이게 */
+/* 픽셀 찡냐니 소제목 아이콘: 작은 PNG를 CSS 안에 직접 넣어서 어느 페이지에서나 같은 주소로 보이게 */
 :root{--cat-normal:url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABgAAAAYCAYAAADgdz34AAABR0lEQVR4Xu2VvQoCMQzH68cqiIOb04EIKrgr7s4+hyBuvoKT4EM4OYq7+AgKIgiCm4OIt7mcpJCSa9OPU0d/UFra5p8m1/SE+JOVZq2aQPuVXZEKgfBuVJdTvYVIDtdbLsSRyy7PCRRqUwGOQiJBcbDhSEWgA04gElcUGLENlQIa5ul4F/VGRfVIebyRw8d8oOa4vb3FSWB62RRxoDhAxz5YB3B6AHtOEOf0vToyRTQ9WU9IoanDNKUigFPR03Y7bV8GUnt0eyD4G3wFpCh5xbI9l2s1xjnsL5OZbPo8Z2vUEHXCCdD1kL0YceopAMP9+WzNRiuK5JpvD31ijLcGQ3OJcKBz/f0yIqClH1pQ3PXEQ1hvUai4r26UA1psWcQRtNFfYSOCT8R1JxRnocWrrWw2fOuA839QGvat4oBvHTBukVMxEHpV3wTgE8SrOa5HAAAAAElFTkSuQmCC);--cat-happy:url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABgAAAAYCAYAAADgdz34AAABbElEQVR4XmNkoCJ4kNX2H2ScwrQqRhibiYrmwwHMcBCgqgUglyM7GJ0PBtqyYv9BmFSfIetD9gEKACl632UDxqRYgk8f1iBilq1kOJKrBtZIyCcgNSC1ID3YAAs+A0AabSYz4LUEpAYfgEcKzCUgcOvGOwY1DSE4DQMCBdvBzA8TPOFi2NTaTL7FcPXxK7DZRKcimOEggMwmBLBaAHI9CMBobAbCxNDVogOwN5CDh1QXIgPkoIMFE4oPQK5Cdq21gS6hEEBRg64fbxyADD964TJeS4hRAwagIPr/6zMYf1q+Fc6GicHoB0VdYIwujk0vRh5CtgSbAcjyxKiFhS1K4QTSeOXuXZzhrqOsDJYjpAaWB0AAxQJYcBEyBBuAWY5sOIYF5CZXbMkT5gicOZmU3IpPLdwCZNeTYjgMwPSgl8IYPiDHcHRLkAHewu7z2kNgjAsQkgcBvPUBb7AdTsNBgJA81lSE10QiAXJSBQDfRyu+yf4yQAAAAABJRU5ErkJggg==);--cat-hungry:url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABgAAAAYCAYAAADgdz34AAABSElEQVR4XmNgGAWkAm1Zsf8gTC19LMgGgQw+kqsGFrKZzPD/6uNXjMRYhE8fEzYDmGUrGUAWEeMTmOEgPdgAig/QAcgSkE/w+QLmY1wAHgTI3rx14x2DmoYQnIYBgYLtYOaHCZ5wMWxqbSbfYoAFL9YgwgZghoMAMpsQwGoByPUgAKOxGQgTQ1eLDsBBhBw8pLoQGSAHHSyYUHwAchWya60NdAmFAIoadP0ggDcOQlceI2gBITVwC2Au/7z2EE5DH1ZMB2NkUKDOC+fC9CKHAkoyvXL3Ll4X6ygrg+WJUYe1FABF9v9fn7FiZDlC6pBdiVHWwIoHQq5EBzDfobscxQJykyu25AlzAM5UREpuxacWbgGy60kxHAZgetBLYQwfkGM4uiXIAG9GA6VrfPmCkDwI4K0PeIPt8OYLQvIggJGK8JpIJEBOqgB3mc1lihyWigAAAABJRU5ErkJggg==);--cat-sleep:url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABgAAAAYCAYAAADgdz34AAABYElEQVR4XmNkoDKY013zn8pGYgc0tQjZcEZ0+7VlxcBevPr4FYYcPgDTV5iXhlsZSNH7LhswhmkgBuDTx4TNAGbZSoYjuWpwVxFyOUgtSA82wIJPM0ijzWQGvKkCpAYfgIczyJswxbduvGNQ0xCC0zAgULAdzPwwwRMuhk2tzeRb8DjEGkTYAMxwEEBmEwJYLQC5HgRgNDYDYWLoatEBOIiQg4dUFyID5KCDBRNKJJPidXzBiGwRzlRkbaALN+PohctYDSRGDRiAguj/r89g/Gn5VjgbJgajHxR1gTG6ODa9GBkV2RJsBiDLE6MW5mWU8gak8crdu1iDAwR0lJXBNCE1yOUYzsIOnyHYAMxy9EISwwfIWZ/YVIUtecIcgTMnE2s4oXwDtwA5s5FiOAzA9KCXwhg+IMdwdEuQAd7C7vPaQ2CMCxCSBwGcORkEeIPtcBpOjDwIYKQivCYSCZCTKgBggiL/kiFfVwAAAABJRU5ErkJggg==)}
 article h2,h2.cat{display:flex;align-items:center;gap:10px}
 article h2::before,h2.cat::before{content:'';flex:none;width:24px;height:24px;background:var(--cat-normal) center/24px 24px no-repeat;image-rendering:pixelated}
@@ -58,7 +58,7 @@ h2.cat-happy::before{background-image:var(--cat-happy)}
 .hero img{width:min(100%,420px);height:auto;display:block;margin:0 auto}
 .hero p.lead{font-size:18px;color:var(--mute);margin:0 0 6px}
 @media(max-width:760px){.hero{grid-template-columns:minmax(0,1fr);gap:12px}.hero img{width:min(80%,320px)}}
-/* 메뉴 밑에 앉은 찡냥이 */
+/* 메뉴 밑에 앉은 찡냐니 */
 .pet{position:fixed;z-index:20;top:12px;right:max(calc((100vw - 1120px)/2 + 5vw - 24px),12px);display:flex;flex-direction:column;align-items:flex-end;gap:4px;pointer-events:none}
 .pet button{pointer-events:auto;background:none;border:0;padding:0;cursor:pointer;border-radius:16px;min-height:44px}
 .pet button:focus-visible{outline:3px solid var(--acc);outline-offset:4px}
@@ -159,7 +159,7 @@ aside.nav{top:210px}
 <Header root={root} here={here} />
 <Pet root={root} />
 <main class="wrap" id="main" tabindex="-1"><slot /></main>
-<footer>찡냥이 옆자리 · 찡냥이 옆에서 배우고 만든 것을 쌓아두는 곳</footer>
+<footer>찡냐니 옆자리 · 찡냐니 옆에서 배우고 만든 것을 쌓아두는 곳</footer>
 <script is:inline>
 // 복사 버튼: 구울 때 넣어둔 문장을 누르는 순간 클립보드로
 document.addEventListener('click', async e => {

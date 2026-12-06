@@ -1,6 +1,6 @@
-# 찡냥이 옆자리
+# 찡냐니 옆자리
 
-찡냥이 옆에서 배우고 만든 것을 쌓아두는 곳.
+찡냐니 옆에서 배우고 만든 것을 쌓아두는 곳.
 
 - 글은 노션에서 써요. **발행** 체크한 글만 사이트에 나가요.
 - 매일 새벽 4시 17분(한국 시간)에 자동으로 구워요. 급하면 Actions 탭 → **굽기** → **Run workflow**.
@@ -12,7 +12,7 @@
 | --- | --- |
 | `src/layouts/Base.astro` | 색, 글꼴, 전체 모양 |
 | `src/components/Header.astro` | 위쪽 메뉴 |
-| `src/components/Pet.astro` | 찡냥이 |
+| `src/components/Pet.astro` | 찡냐니 |
 | `src/pages/` | 페이지 구성 |
 | `scripts/fetch-notion.mjs` | 노션에서 무엇을 가져올지 |
 

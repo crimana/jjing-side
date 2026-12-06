@@ -5,8 +5,8 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-ieW2hEHV2+Bz6x4k077Z+apYY/za2HcRJtkX/3M3vQQ='; style-src 'unsafe-inline'; img-src 'self'; font-src 'self'; frame-src 'none'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="referrer" content="no-referrer">
-<title>SEO 검사기 · 찡냥이 옆자리</title>
-<style>/* 찡냥이 옆자리 · SEO 검사기 (원본: 페이지 살펴보기) · 1rem = 10px */
+<title>SEO 검사기 · 찡냐니 옆자리</title>
+<style>/* 찡냐니 옆자리 · SEO 검사기 (원본: 페이지 살펴보기) · 1rem = 10px */
 @font-face{font-family:"SUITE";font-weight:300 900;font-display:swap;src:url("../../fonts/suite.woff2") format("woff2")}
 *{box-sizing: border-box;}
 :root{
@@ -59,7 +59,7 @@ nav button:last-child{margin-top: 1.6rem; position: relative;}
 nav button:last-child:before{content: ''; position: absolute; left: 1.2rem; right: 1.2rem; top: -.9rem; border-top: 1px solid var(--line);}
 .versions{margin: auto 1.2rem 0; padding-top: 3.2rem; color: var(--tertiary); font: 1.2rem/1.9 var(--mono); letter-spacing: 0;}
 
-/* site header (찡냥이 옆자리) */
+/* site header (찡냐니 옆자리) */
 .site-head{position: sticky; top: 0; z-index: 4; height: var(--head-h); display: flex; align-items: center; gap: 4rem; padding: 0 2.8rem; background: rgba(255,255,255,.92); backdrop-filter: blur(12px); border-bottom: 1px solid var(--line);}
 .site-brand{display: inline-flex; align-items: center; gap: 1rem; color: var(--ink); text-decoration: none; font-size: 2.2rem; font-weight: 800; letter-spacing: -.04em;}
 .site-brand:hover{color: var(--ink);}
@@ -190,7 +190,7 @@ td .meter{margin: .6rem 0 .2rem;}
  /* Reserve space inside the page, leaving no margin for an automatic URL. */
  margin:0 16mm;
  padding:17mm 0;
- @bottom-left{content:"찡냥이 옆자리 · SEO 검사기";height:17mm;margin-top:-17mm;color:#616764;font:8pt Arial,sans-serif}
+ @bottom-left{content:"찡냐니 옆자리 · SEO 검사기";height:17mm;margin-top:-17mm;color:#616764;font:8pt Arial,sans-serif}
  @bottom-right{content:counter(page) " / " counter(pages);height:17mm;margin-top:-17mm;color:#616764;font:8pt Arial,sans-serif}
 }
 @media print{
@@ -252,7 +252,7 @@ td .meter{margin: .6rem 0 .2rem;}
 </head>
 <body>
 <a class="skip" href="#workspace">본문으로 이동</a>
-<header class="site-head"><a class="site-brand" href="../../index.html" aria-label="찡냥이 옆자리 홈"><img class="cat" src="../../images/cat/pixel-happy.png" alt="" width="32" height="32"><span>찡냥이 옆자리</span></a><nav class="site-nav" aria-label="사이트 메뉴"><a href="../../notes.html">배운 것</a><a href="../../lab.html">실험실</a></nav><span class="offline">브라우저 안에서만 분석해요</span></header>
+<header class="site-head"><a class="site-brand" href="../../index.html" aria-label="찡냐니 옆자리 홈"><img class="cat" src="../../images/cat/pixel-happy.png" alt="" width="32" height="32"><span>찡냐니 옆자리</span></a><nav class="site-nav" aria-label="사이트 메뉴"><a href="../../notes.html">배운 것</a><a href="../../lab.html">실험실</a></nav><span class="offline">브라우저 안에서만 분석해요</span></header>
 <aside class="sidebar"><nav id="nav" aria-label="검사 메뉴"></nav><div class="versions" id="versions"></div></aside>
 <main id="workspace" tabindex="-1"><span id="crumb" hidden></span><div class="wrap"><div class="heading"><div><h1 id="heading">Overview</h1><p id="intro"></p></div><div class="heading-tools"><button id="edit" hidden>입력 수정</button><div id="printTools" hidden><label for="printScope">출력 범위</label><select id="printScope"><option value="all">전체 보고서</option><option value="issues">문제 항목만 (오류·주의)</option></select><button type="button" id="savePDF">PDF 저장</button></div></div></div>
 <section id="inputPanel"><form id="inputForm" autocomplete="off"><div class="row"><h2>검사할 페이지</h2><button type="button" id="sample" class="plain">예시 HTML 불러오기</button></div><label for="source">HTML 소스</label><textarea id="source" rows="7" spellcheck="false" placeholder="페이지 소스 보기에서 복사한 HTML을 붙여넣으세요."></textarea><div class="fields"><label>페이지 유형<select id="type"></select></label><label>페이지 URL <span class="muted">(선택)</span><input id="url" placeholder="https://example.com/page" spellcheck="false"></label><button class="primary" type="submit">분석 실행 <span aria-hidden="true">→</span></button></div></form></section>

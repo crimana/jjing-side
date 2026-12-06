@@ -1,9 +1,9 @@
 ---
-// 메뉴 밑에 앉아 있는 찡냥이.
+// 메뉴 밑에 앉아 있는 찡냐니.
 // 기분(배부름)은 구울 때 정해지고, 밤에 잠드는 것과 쓰다듬기는 방문자 브라우저가 정해요.
 import { pet } from '../lib/notion.js';
 const { root = '' } = Astro.props;
-const label = { happy: '손 흔드는 행복한 찡냥이', normal: '얌전히 앉아 있는 찡냥이', hungry: '배고파서 울고 있는 찡냥이' }[pet.mood];
+const label = { happy: '손 흔드는 행복한 찡냐니', normal: '얌전히 앉아 있는 찡냐니', hungry: '배고파서 울고 있는 찡냐니' }[pet.mood];
 const img = m => `${root}images/cat/${m}-s.webp`, still = m => `${root}images/cat/${m}-still.webp`;
 ---
 <div class="pet" data-mood={pet.mood}>
@@ -24,7 +24,7 @@ const img = m => `${root}images/cat/${m}-s.webp`, still = m => `${root}images/ca
   if (h < 7) {
     document.getElementById('petImg').src = sleepSrc;
     document.getElementById('petStill').srcset = sleepStill;
-    b.setAttribute('aria-label', '식빵 자세로 자는 찡냥이. 눌러서 쓰다듬기');
+    b.setAttribute('aria-label', '식빵 자세로 자는 찡냐니. 눌러서 쓰다듬기');
     talk = ['쿨쿨… 자는 중이냥', '…5분만 더 자겠다냥', '꿈에서 노트를 먹었다냥'];
     say.textContent = talk[0];
   }

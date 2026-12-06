@@ -49,7 +49,7 @@ export function neighbors(list, slug) {
 export const fmt = d => d.replaceAll('-', '.');
 export const statusKey = s => ({ '실험 중': 'run', '완료': 'done', '잠시 멈춤': 'pause' }[s] ?? 'run');
 
-// 찡냥이 기분: 굽는 순간, 마지막으로 글을 쓴 날로부터 며칠 지났는지로 정해요.
+// 찡냐니 기분: 굽는 순간, 마지막으로 글을 쓴 날로부터 며칠 지났는지로 정해요.
 const allDates = [...notes.map(n => n.작성일), ...lab.map(x => x.시작일), ...words.map(w => w.작성일)].sort();
 const last = allDates.at(-1);
 const BAKED_AT = new Date();
