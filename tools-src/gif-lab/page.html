@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src __HASH__; style-src 'unsafe-inline'; img-src 'self' blob:; font-src 'self'; frame-src 'none'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta name="description" content="GIF 용량을 브라우저 안에서 줄이는 도구. 크기, 프레임, 색상 수, 손실 압축, 바뀐 부분만 저장으로 용량을 줄이고 원본과 나란히 비교해요.">
+<title>GIF 압축 실험실 · 찡냐니 옆자리</title>
+<style>
+/* 찡냐니 옆자리 · GIF 압축 실험실
+   원본과 결과를 나란히 걸어 두고 숫자로 판정하는 작업대. 사이트 팔레트(종이 흰색, 잉크 갈색, 분홍 하나)와 SUITE. */
+@font-face{font-family:"SUITE";font-weight:300 900;font-display:swap;src:url("../../fonts/suite.woff2") format("woff2")}
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#17130f);--panel:light-dark(#ffffff,#211b16);--soft:light-dark(#fbf5ef,#2a221c);
+--ink:light-dark(#2b211c,#f3e9de);--mute:light-dark(#6f6359,#b7a493);--line:light-dark(#efe6dc,#3a3029);--line2:light-dark(#e3d6c8,#4a3e35);
+--acc:light-dark(#e0607e,#f29bb0);--acc-text:light-dark(#c0395a,#f29bb0);--acc-soft:light-dark(#fbe6ec,#3a2229);
+--chk:light-dark(#f1e9e0,#2a221c)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "SUITE",-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;letter-spacing:-.01em;word-break:keep-all;overflow-x:clip;-webkit-font-smoothing:antialiased}
+a{color:inherit;text-underline-offset:3px}
+.skip{position:fixed;left:8px;top:-60px;background:var(--panel);padding:10px 14px;border-radius:8px;z-index:9}
+.skip:focus{top:8px}
+
+/* 사이트 머리 (SEO 검사기와 같은 모양) */
+.site-head{position:sticky;top:0;z-index:4;height:64px;display:flex;align-items:center;gap:28px;padding:0 max(5vw,16px);background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+.site-brand{display:inline-flex;align-items:center;gap:10px;text-decoration:none;font-size:21px;font-weight:800;letter-spacing:-.04em;padding:9px;margin:-9px}
+.site-brand img{width:32px;height:32px;image-rendering:pixelated}
+.site-nav{display:flex;gap:6px}
+.site-nav a{color:var(--mute);text-decoration:none;font-weight:600;padding:12px 10px}
+.site-nav a:hover{color:var(--ink)}
+.offline{margin-left:auto;display:inline-flex;align-items:center;padding:4px 12px;border:1px solid var(--line);border-radius:99px;color:var(--mute);font-size:13px;white-space:nowrap}
+.offline::before{content:'';width:6px;height:6px;border-radius:50%;background:#12805c;margin-right:8px;box-shadow:0 0 0 3px #e3f2eb}
+
+.band{padding:clamp(22px,3.5vw,44px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+h1{font-size:clamp(28px,4vw,40px);line-height:1.15;margin:0 0 8px;letter-spacing:-.03em;text-wrap:balance}
+h2{font-size:20px;margin:0 0 14px;letter-spacing:-.02em}
+p{margin:0}.mute{color:var(--mute)}.small{font-size:13px}
+.top{display:flex;flex-wrap:wrap;gap:16px;align-items:end;justify-content:space-between;padding-bottom:0}
+.btn{display:inline-flex;align-items:center;justify-content:center;text-decoration:none;font:inherit;font-weight:700;font-size:15px;line-height:1;min-height:44px;padding:0 18px;border-radius:12px;border:1.5px solid var(--ink);background:var(--ink);color:var(--bg);cursor:pointer}
+.btn.acc{background:var(--acc-text);border-color:var(--acc-text);color:#fff}
+.btn[hidden]{display:none}
+.btn:focus-visible,select:focus-visible,input:focus-visible,.seg button:focus-visible,tr:focus-visible,a:focus-visible,.pv:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+
+/* 미리보기 */
+.stage{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.pvw{position:relative}
+.pv{height:clamp(240px,34vw,400px);display:grid;place-items:center;overflow:hidden;
+background:conic-gradient(var(--chk) 25%,transparent 0 50%,var(--chk) 0 75%,transparent 0) 0 0/16px 16px}
+.pv img{display:block;max-width:none;box-shadow:0 6px 20px rgb(43 33 28/.14)}
+.pv img:not([src]){visibility:hidden}
+.pv img.px{image-rendering:pixelated}
+.pv.real{display:block;overflow:auto;padding:16px}
+.pv.real img{margin:0 auto}
+.busy{position:absolute;inset:auto 0 0 0;height:4px;background:var(--line);pointer-events:none}
+.busy i{display:block;height:100%;width:0;background:var(--acc);transition:width .15s}
+.cap{display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding:12px 16px;border-top:1px solid var(--line);flex-wrap:wrap}
+.cap b{font-size:clamp(24px,3.2vw,36px);line-height:1;font-variant-numeric:tabular-nums;white-space:nowrap;letter-spacing:-.02em}
+.cap .acc{color:var(--acc-text)}
+.drop{outline:3px dashed var(--acc);outline-offset:-10px}
+.viewbar{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between;margin-bottom:12px}
+.viewbar .seg{width:auto}.viewbar .seg button{flex:0 0 auto}
+.note{background:var(--acc-soft);border-radius:12px;padding:10px 14px;margin-bottom:12px;font-size:14px}
+.note[hidden]{display:none}
+
+/* 조절판, 결과 */
+.grid{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:14px;margin-top:14px}
+.pad{padding:20px}
+.ctl{display:grid;gap:4px;margin-bottom:16px}
+.ctl>label{display:flex;justify-content:space-between;font-weight:700;font-size:15px}
+.ctl>label span{font-weight:400;color:var(--mute);font-variant-numeric:tabular-nums;white-space:nowrap}
+.ctl .px{display:flex;align-items:center;gap:8px}
+.ctl .px label{color:var(--mute)}
+.ctl .px input{font:inherit;font-size:16px;min-height:44px;width:7em;border-radius:12px;border:1px solid var(--line2);background:var(--bg);color:var(--ink);padding:0 10px;font-variant-numeric:tabular-nums}
+input[type=range]{width:100%;height:44px;accent-color:var(--acc);margin:0}
+select{font:inherit;font-size:16px;min-height:44px;width:100%;border-radius:12px;border:1px solid var(--line2);background:var(--bg);color:var(--ink);padding:0 10px}
+.seg{display:flex;border:1px solid var(--line2);border-radius:12px;overflow:hidden}
+.seg button{flex:1;min-height:44px;padding:0 14px;border:0;background:transparent;color:var(--ink);font:inherit;font-size:15px;cursor:pointer;white-space:nowrap}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg);font-weight:700}
+.lbl{font-weight:700;font-size:15px}
+.hint{font-size:13px;color:var(--mute);margin-top:2px}
+#presets button{font-weight:700}
+#presets button:hover,.seg button:hover{background:var(--soft)}
+.seg button[aria-pressed=true]:hover{background:var(--ink)}
+.chk{display:flex;gap:12px;align-items:flex-start;padding:12px 14px;border:1px solid var(--line2);border-radius:12px;margin-bottom:16px;cursor:pointer}
+.chk input{width:22px;height:22px;margin:1px 0 0;accent-color:var(--acc-text);flex:none}
+.chk b{display:block;font-size:15px}
+.more{border-top:1px solid var(--line);padding-top:6px}
+.more summary{min-height:44px;display:flex;align-items:center;gap:8px;font-weight:700;cursor:pointer;list-style:none}
+.more summary::-webkit-details-marker{display:none}
+.more summary::before{content:'';width:8px;height:8px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(-45deg);transition:transform .15s;margin-right:4px}
+.more[open] summary::before{transform:rotate(45deg)}
+.more[open] summary{margin-bottom:10px}
+.more summary:focus-visible{outline:3px solid var(--acc);outline-offset:2px;border-radius:6px}
+.ctl[hidden]{display:none}
+.stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 18px;margin:0 0 18px}
+.stats div{border-bottom:1px solid var(--line);padding-bottom:8px}
+.stats dt{font-size:13px;color:var(--mute)}.stats dd{margin:0;font-weight:700;font-size:18px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.bars{display:grid;gap:8px;margin-bottom:18px}
+.bar{display:grid;grid-template-columns:3.2em minmax(0,1fr) 5.5em;gap:10px;align-items:center;font-size:14px}
+.bar s{display:block;height:14px;border-radius:4px;background:var(--line2);text-decoration:none;transition:width .3s}
+.bar.r s{background:var(--acc)}
+.bar em{font-style:normal;text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.sw{display:grid;grid-template-columns:repeat(auto-fill,minmax(14px,1fr));gap:2px;margin-top:8px}
+.sw i{aspect-ratio:1;border-radius:2px}
+.dl{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:16px;min-height:44px}
+#msg{min-height:1.5em}
+
+/* 기록 */
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{text-align:left;padding:9px 8px;border-bottom:1px solid var(--line)}
+th{font-weight:700;color:var(--mute);font-size:13px}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+tbody tr{cursor:pointer}tbody tr:hover{background:var(--acc-soft)}
+.scroll{overflow-x:auto}
+footer{padding:28px max(5vw,16px) 40px;border-top:1px solid var(--line);color:var(--mute);font-size:14px}
+footer .wrap{display:flex;flex-wrap:wrap;gap:8px 18px;justify-content:space-between}
+
+@media(max-width:860px){.grid{grid-template-columns:minmax(0,1fr)}.offline{display:none}}
+@media(max-width:600px){.stage{grid-template-columns:minmax(0,1fr)}.pv{height:260px}table{font-size:13px}
+.site-head{gap:12px}.site-brand{font-size:18px}
+.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:6.5em;margin-inline-start:-7em;color:var(--mute)}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">본문으로 건너뛰기</a>
+<header class="site-head">
+  <a class="site-brand" href="../../index.html" aria-label="찡냐니 옆자리 홈"><img src="../../images/cat/pixel-happy.png" alt="" width="32" height="32"><span>찡냐니 옆자리</span></a>
+  <nav class="site-nav" aria-label="사이트 메뉴"><a href="../../notes.html">배운 것</a><a href="../../lab.html">실험실</a></nav>
+  <span class="offline">브라우저 안에서만 처리해요</span>
+</header>
+
+<div class="band top wrap">
+  <div>
+    <h1>GIF 압축 실험실</h1>
+    <p class="mute">GIF를 끌어다 놓고, 빠른 설정을 고르거나 슬라이더를 움직여 보세요. 마음에 들면 저장하면 끝이에요. 파일은 어디로도 보내지 않고 이 브라우저 안에서만 처리해요.</p>
+  </div>
+  <div>
+    <input type="file" id="file" accept="image/gif,.gif" hidden>
+    <button class="btn" id="pick" type="button">GIF 열기</button>
+  </div>
+</div>
+
+<main class="band wrap" id="main" tabindex="-1">
+  <div class="viewbar">
+    <p class="mute small" id="vNote" aria-live="polite"></p>
+    <div class="seg" role="group" aria-label="미리보기 크기" id="view">
+      <button type="button" data-v="fit" aria-pressed="true">화면에 맞춰 비교</button>
+      <button type="button" data-v="real" aria-pressed="false">실제 크기</button>
+    </div>
+  </div>
+  <p class="note" id="big" hidden></p>
+  <section class="stage" aria-label="원본과 결과 비교">
+    <figure class="card" style="margin:0">
+      <div class="pvw"><div class="pv" id="pvA" tabindex="0" aria-label="원본 미리보기"><img id="imgA" alt="원본 GIF"></div><div class="busy"><i id="decBar"></i></div></div>
+      <figcaption class="cap"><span><strong>원본</strong> <span class="mute small" id="nameA"></span></span><b id="sizeA">–</b></figcaption>
+    </figure>
+    <figure class="card" style="margin:0">
+      <div class="pvw"><div class="pv" id="pvB" tabindex="0" aria-label="결과 미리보기"><img id="imgB" alt="압축 결과 GIF"></div><div class="busy"><i id="encBar"></i></div></div>
+      <figcaption class="cap"><span><strong>결과</strong> <span class="mute small" id="ratio"></span></span><b class="acc" id="sizeB">–</b></figcaption>
+    </figure>
+  </section>
+
+  <div class="grid">
+    <section class="card pad" aria-labelledby="hCtl">
+      <h2 id="hCtl">조절</h2>
+      <div class="ctl"><span class="lbl" id="lPre">빠른 설정</span>
+        <div class="seg" role="group" aria-labelledby="lPre" id="presets">
+          <button type="button" data-v="quality">화질 우선</button>
+          <button type="button" data-v="balance">균형</button>
+          <button type="button" data-v="small">용량 우선</button>
+        </div>
+      </div>
+      <div class="ctl"><label for="scale">크기 <span id="vScale"></span></label><input type="range" id="scale" min="10" max="100" step="5" value="100"><div class="px"><label for="wpx">가로</label><input type="number" id="wpx" min="1" step="1" inputmode="numeric"><span class="mute small">px</span></div></div>
+      <div class="ctl"><label for="step">프레임 <span id="vStep"></span></label><input type="range" id="step" min="1" max="6" step="1" value="1"></div>
+      <div class="ctl"><label for="colors">색상 수 <span id="vColors"></span></label><input type="range" id="colors" min="1" max="8" step="1" value="8"></div>
+      <div class="ctl"><label for="lossy">손실 압축 <span id="vLossy"></span></label><input type="range" id="lossy" min="0" max="100" step="5" value="0" aria-describedby="lHint"><p class="hint" id="lHint">비슷한 색을 조금씩 바꿔서 압축이 잘 되게 해요. 30~60이면 눈으로 차이를 거의 못 느껴요.</p></div>
+      <label class="chk"><input type="checkbox" id="opt" checked><span><b>바뀐 부분만 저장</b><span class="hint">앞 프레임과 같은 픽셀은 투명으로 두고, 움직인 곳만 담아요. 화질은 그대로, 용량은 크게 줄어요.</span></span></label>
+      <details class="more">
+        <summary>세부 설정</summary>
+        <div class="ctl"><label for="q">색 고르기</label><select id="q"><option value="pnn">PnnQuant · 기본</option><option value="median">Median cut · 빠름</option><option value="kmeans">K-means · 정교함</option></select><p class="hint" id="qHint"></p></div>
+        <div class="ctl"><label for="d">디더링</label><select id="d"><option value="none">없음</option><option value="bayer">Bayer · 격자 무늬</option><option value="fs">Floyd–Steinberg · 자연스러운 점</option></select><p class="hint" id="dHint"></p></div>
+        <div class="ctl" id="strBox" hidden><label for="str">디더링 세기 <span id="vStr"></span></label><input type="range" id="str" min="10" max="100" step="10" value="60"></div>
+        <div class="ctl" style="margin-bottom:0"><span id="lPal" class="lbl">팔레트</span>
+          <div class="seg" role="group" aria-labelledby="lPal" id="pal">
+            <button type="button" data-v="global" aria-pressed="true">전체 공통 1개</button>
+            <button type="button" data-v="local" aria-pressed="false">프레임마다</button>
+          </div>
+          <p class="hint">장면이 확 바뀌는 GIF면 "프레임마다"가 색이 더 정확해요. 대신 용량이 늘어요.</p>
+        </div>
+      </details>
+    </section>
+
+    <section class="card pad" aria-labelledby="hRes">
+      <h2 id="hRes">결과</h2>
+      <div class="bars" id="bars"></div>
+      <p class="note" id="tip" hidden>원본이 이미 잘 압축된 GIF예요. 손실 압축을 올리거나, 크기나 프레임을 줄여 보세요.</p>
+      <dl class="stats">
+        <div><dt>해상도</dt><dd id="sDim">–</dd></div>
+        <div><dt>프레임</dt><dd id="sFr">–</dd></div>
+        <div><dt>재생 시간</dt><dd id="sDur">–</dd></div>
+        <div><dt>인코딩 시간</dt><dd id="sTime">–</dd></div>
+      </dl>
+      <p style="font-weight:700">첫 프레임 팔레트 <span class="mute small" id="palN"></span></p>
+      <div class="sw" id="sw"></div>
+      <div class="dl">
+        <a class="btn acc" id="save" hidden>결과 GIF 저장</a>
+        <span class="mute small" id="msg" role="status"></span>
+      </div>
+    </section>
+  </div>
+</main>
+
+<section class="band wrap" style="padding-top:0" aria-labelledby="hLog">
+  <div class="card pad">
+    <h2 id="hLog">비교 기록</h2>
+    <p class="mute small" style="margin-bottom:10px">설정을 바꿀 때마다 한 줄씩 쌓여요. 줄을 누르면 그 설정으로 돌아가요.</p>
+    <div class="scroll">
+      <table class="stack" id="log">
+        <thead><tr><th>크기</th><th>프레임</th><th>색상</th><th>설정</th><th class="n">용량</th><th class="n">원본 대비</th><th class="n">시간</th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+
+<footer><div class="wrap"><span>찡냐니 옆자리 · GIF 압축 실험실</span><span>GIF 읽기 gifuct-js · 기본 색 고르기 gifenc(PnnQuant) · 나머지는 직접 짠 코드</span></div></footer>
+
+<script>__SCRIPT__</script>
+</body>
+</html>

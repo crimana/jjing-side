@@ -2,10 +2,10 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-q172hGV/LHcnUpRM/0br5HkwPJTzb+ha0TfGGzk/jZc='; style-src 'unsafe-inline'; img-src 'self' blob:; font-src 'self'; frame-src 'none'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-LzavJIpvn6y+jbtjxR6Tlaz6rzKwcwwA3Ad6alF8l8Y='; style-src 'unsafe-inline'; img-src 'self' blob:; font-src 'self'; frame-src 'none'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="referrer" content="no-referrer">
-<meta name="description" content="GIF를 브라우저 안에서 줄여 보는 실험실. 크기, 프레임, 색상 수를 바꿔 가며 용량이 어떻게 변하는지 숫자로 확인해요.">
+<meta name="description" content="GIF 용량을 브라우저 안에서 줄이는 도구. 크기, 프레임, 색상 수, 손실 압축, 바뀐 부분만 저장으로 용량을 줄이고 원본과 나란히 비교해요.">
 <title>GIF 압축 실험실 · 찡냐니 옆자리</title>
 <style>
 /* 찡냐니 옆자리 · GIF 압축 실험실
@@ -79,8 +79,22 @@ select{font:inherit;font-size:16px;min-height:44px;width:100%;border-radius:12px
 .seg{display:flex;border:1px solid var(--line2);border-radius:12px;overflow:hidden}
 .seg button{flex:1;min-height:44px;padding:0 14px;border:0;background:transparent;color:var(--ink);font:inherit;font-size:15px;cursor:pointer;white-space:nowrap}
 .seg button[aria-pressed=true]{background:var(--ink);color:var(--bg);font-weight:700}
-.algo{border-top:1px solid var(--line);padding-top:14px;margin-top:4px}
-.algo h3{font-size:15px;margin:0 0 10px;color:var(--mute);font-weight:700}
+.lbl{font-weight:700;font-size:15px}
+.hint{font-size:13px;color:var(--mute);margin-top:2px}
+#presets button{font-weight:700}
+#presets button:hover,.seg button:hover{background:var(--soft)}
+.seg button[aria-pressed=true]:hover{background:var(--ink)}
+.chk{display:flex;gap:12px;align-items:flex-start;padding:12px 14px;border:1px solid var(--line2);border-radius:12px;margin-bottom:16px;cursor:pointer}
+.chk input{width:22px;height:22px;margin:1px 0 0;accent-color:var(--acc-text);flex:none}
+.chk b{display:block;font-size:15px}
+.more{border-top:1px solid var(--line);padding-top:6px}
+.more summary{min-height:44px;display:flex;align-items:center;gap:8px;font-weight:700;cursor:pointer;list-style:none}
+.more summary::-webkit-details-marker{display:none}
+.more summary::before{content:'';width:8px;height:8px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(-45deg);transition:transform .15s;margin-right:4px}
+.more[open] summary::before{transform:rotate(45deg)}
+.more[open] summary{margin-bottom:10px}
+.more summary:focus-visible{outline:3px solid var(--acc);outline-offset:2px;border-radius:6px}
+.ctl[hidden]{display:none}
 .stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 18px;margin:0 0 18px}
 .stats div{border-bottom:1px solid var(--line);padding-bottom:8px}
 .stats dt{font-size:13px;color:var(--mute)}.stats dd{margin:0;font-weight:700;font-size:18px;font-variant-numeric:tabular-nums;white-space:nowrap}
@@ -100,19 +114,14 @@ th,td{text-align:left;padding:9px 8px;border-bottom:1px solid var(--line)}
 th{font-weight:700;color:var(--mute);font-size:13px}
 td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 tbody tr{cursor:pointer}tbody tr:hover{background:var(--acc-soft)}
-.steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
-.steps div{border-top:3px solid var(--line2);padding-top:10px}
-.steps div.on{border-color:var(--acc)}
-.steps b{display:block;margin-bottom:4px}
-.steps p{font-size:14px;color:var(--mute)}
 .scroll{overflow-x:auto}
 footer{padding:28px max(5vw,16px) 40px;border-top:1px solid var(--line);color:var(--mute);font-size:14px}
 footer .wrap{display:flex;flex-wrap:wrap;gap:8px 18px;justify-content:space-between}
 
-@media(max-width:860px){.grid{grid-template-columns:minmax(0,1fr)}.steps{grid-template-columns:repeat(2,minmax(0,1fr))}.offline{display:none}}
+@media(max-width:860px){.grid{grid-template-columns:minmax(0,1fr)}.offline{display:none}}
 @media(max-width:600px){.stage{grid-template-columns:minmax(0,1fr)}.pv{height:260px}table{font-size:13px}
 .site-head{gap:12px}.site-brand{font-size:18px}
-.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:6.5em;margin-inline-start:-7em;color:var(--mute)}.steps{grid-template-columns:minmax(0,1fr)}}
+.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:6.5em;margin-inline-start:-7em;color:var(--mute)}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 </head>
@@ -127,7 +136,7 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:8px 18px;justify-content:space-betw
 <div class="band top wrap">
   <div>
     <h1>GIF 압축 실험실</h1>
-    <p class="mute">GIF를 끌어다 놓거나 열어서 슬라이더를 움직여 보세요. 파일은 어디로도 보내지 않고 이 브라우저 안에서만 처리해요.</p>
+    <p class="mute">GIF를 끌어다 놓고, 빠른 설정을 고르거나 슬라이더를 움직여 보세요. 마음에 들면 저장하면 끝이에요. 파일은 어디로도 보내지 않고 이 브라우저 안에서만 처리해요.</p>
   </div>
   <div>
     <input type="file" id="file" accept="image/gif,.gif" hidden>
@@ -158,26 +167,37 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:8px 18px;justify-content:space-betw
   <div class="grid">
     <section class="card pad" aria-labelledby="hCtl">
       <h2 id="hCtl">조절</h2>
+      <div class="ctl"><span class="lbl" id="lPre">빠른 설정</span>
+        <div class="seg" role="group" aria-labelledby="lPre" id="presets">
+          <button type="button" data-v="quality">화질 우선</button>
+          <button type="button" data-v="balance">균형</button>
+          <button type="button" data-v="small">용량 우선</button>
+        </div>
+      </div>
       <div class="ctl"><label for="scale">크기 <span id="vScale"></span></label><input type="range" id="scale" min="10" max="100" step="5" value="100"><div class="px"><label for="wpx">가로</label><input type="number" id="wpx" min="1" step="1" inputmode="numeric"><span class="mute small">px</span></div></div>
       <div class="ctl"><label for="step">프레임 <span id="vStep"></span></label><input type="range" id="step" min="1" max="6" step="1" value="1"></div>
       <div class="ctl"><label for="colors">색상 수 <span id="vColors"></span></label><input type="range" id="colors" min="1" max="8" step="1" value="8"></div>
-      <div class="ctl"><span id="lPal" style="font-weight:700;font-size:15px">팔레트</span>
-        <div class="seg" role="group" aria-labelledby="lPal" id="pal">
-          <button type="button" data-v="global" aria-pressed="true">전체 공통 1개</button>
-          <button type="button" data-v="local" aria-pressed="false">프레임마다</button>
+      <div class="ctl"><label for="lossy">손실 압축 <span id="vLossy"></span></label><input type="range" id="lossy" min="0" max="100" step="5" value="0" aria-describedby="lHint"><p class="hint" id="lHint">비슷한 색을 조금씩 바꿔서 압축이 잘 되게 해요. 30~60이면 눈으로 차이를 거의 못 느껴요.</p></div>
+      <label class="chk"><input type="checkbox" id="opt" checked><span><b>바뀐 부분만 저장</b><span class="hint">앞 프레임과 같은 픽셀은 투명으로 두고, 움직인 곳만 담아요. 화질은 그대로, 용량은 크게 줄어요.</span></span></label>
+      <details class="more">
+        <summary>세부 설정</summary>
+        <div class="ctl"><label for="q">색 고르기</label><select id="q"><option value="pnn">PnnQuant · 기본</option><option value="median">Median cut · 빠름</option><option value="kmeans">K-means · 정교함</option></select><p class="hint" id="qHint"></p></div>
+        <div class="ctl"><label for="d">디더링</label><select id="d"><option value="none">없음</option><option value="bayer">Bayer · 격자 무늬</option><option value="fs">Floyd–Steinberg · 자연스러운 점</option></select><p class="hint" id="dHint"></p></div>
+        <div class="ctl" id="strBox" hidden><label for="str">디더링 세기 <span id="vStr"></span></label><input type="range" id="str" min="10" max="100" step="10" value="60"></div>
+        <div class="ctl" style="margin-bottom:0"><span id="lPal" class="lbl">팔레트</span>
+          <div class="seg" role="group" aria-labelledby="lPal" id="pal">
+            <button type="button" data-v="global" aria-pressed="true">전체 공통 1개</button>
+            <button type="button" data-v="local" aria-pressed="false">프레임마다</button>
+          </div>
+          <p class="hint">장면이 확 바뀌는 GIF면 "프레임마다"가 색이 더 정확해요. 대신 용량이 늘어요.</p>
         </div>
-      </div>
-      <div class="algo">
-        <h3>알고리즘 · 다음 단계에서 직접 만든 것으로 바꿀 자리</h3>
-        <div class="ctl"><label for="q">색 고르기 (양자화)</label><select id="q"></select></div>
-        <div class="ctl"><label for="d">디더링</label><select id="d"></select></div>
-        <div class="ctl" style="margin-bottom:0"><label for="e">압축 (LZW 인코더)</label><select id="e"></select></div>
-      </div>
+      </details>
     </section>
 
     <section class="card pad" aria-labelledby="hRes">
       <h2 id="hRes">결과</h2>
       <div class="bars" id="bars"></div>
+      <p class="note" id="tip" hidden>원본이 이미 잘 압축된 GIF예요. 손실 압축을 올리거나, 크기나 프레임을 줄여 보세요.</p>
       <dl class="stats">
         <div><dt>해상도</dt><dd id="sDim">–</dd></div>
         <div><dt>프레임</dt><dd id="sFr">–</dd></div>
@@ -196,56 +216,266 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:8px 18px;justify-content:space-betw
 
 <section class="band wrap" style="padding-top:0" aria-labelledby="hLog">
   <div class="card pad">
-    <h2 id="hLog">실험 기록</h2>
+    <h2 id="hLog">비교 기록</h2>
     <p class="mute small" style="margin-bottom:10px">설정을 바꿀 때마다 한 줄씩 쌓여요. 줄을 누르면 그 설정으로 돌아가요.</p>
     <div class="scroll">
       <table class="stack" id="log">
-        <thead><tr><th>크기</th><th>프레임</th><th>색상</th><th>팔레트</th><th class="n">용량</th><th class="n">원본 대비</th><th class="n">시간</th></tr></thead>
+        <thead><tr><th>크기</th><th>프레임</th><th>색상</th><th>설정</th><th class="n">용량</th><th class="n">원본 대비</th><th class="n">시간</th></tr></thead>
         <tbody></tbody>
       </table>
     </div>
   </div>
 </section>
 
-<section class="band wrap" style="padding-top:0" aria-labelledby="hSteps">
-  <h2 id="hSteps">파고드는 순서</h2>
-  <div class="steps">
-    <div class="on"><b>1단계 · 지금 여기</b><p>라이브러리로 해상도, 프레임, 색상 수가 용량에 주는 영향을 숫자로 확인</p></div>
-    <div><b>2단계 · 양자화</b><p>Median cut, k-means를 직접 짜서 "색 고르기" 목록에 추가</p></div>
-    <div><b>3단계 · 디더링</b><p>Bayer, Floyd–Steinberg를 넣고 화질과 용량이 부딪히는 걸 비교</p></div>
-    <div><b>4단계 · LZW</b><p>인코더를 직접 짜고, 손실 LZW로 gifsicle --lossy 흉내내기</p></div>
-  </div>
-</section>
 
-<footer><div class="wrap"><span>찡냐니 옆자리 · GIF 압축 실험실</span><span>디코더 gifuct-js · 인코더 gifenc</span></div></footer>
+<footer><div class="wrap"><span>찡냐니 옆자리 · GIF 압축 실험실</span><span>GIF 읽기 gifuct-js · 기본 색 고르기 gifenc(PnnQuant) · 나머지는 직접 짠 코드</span></div></footer>
 
-<script>(()=>{var Ie=Object.create;var ae=Object.defineProperty;var Me=Object.getOwnPropertyDescriptor;var Ce=Object.getOwnPropertyNames;var ze=Object.getPrototypeOf,Ue=Object.prototype.hasOwnProperty;var E=(t,e)=>()=>{try{return e||t((e={exports:{}}).exports,e),e.exports}catch(n){throw e=0,n}};var Fe=(t,e,n,r)=>{if(e&&typeof e=="object"||typeof e=="function")for(let i of Ce(e))!Ue.call(t,i)&&i!==n&&ae(t,i,{get:()=>e[i],enumerable:!(r=Me(e,i))||r.enumerable});return t};var ce=(t,e,n)=>(n=t!=null?Ie(ze(t)):{},Fe(e||!t||!t.__esModule?ae(n,"default",{value:t,enumerable:!0}):n,t));var $=E(F=>{"use strict";Object.defineProperty(F,"__esModule",{value:!0});F.loop=F.conditional=F.parse=void 0;var Te=function t(e,n){var r=arguments.length>2&&arguments[2]!==void 0?arguments[2]:{},i=arguments.length>3&&arguments[3]!==void 0?arguments[3]:r;if(Array.isArray(n))n.forEach(function(c){return t(e,c,r,i)});else if(typeof n=="function")n(e,r,i,t);else{var o=Object.keys(n)[0];Array.isArray(n[o])?(i[o]={},t(e,n[o],r,i[o])):i[o]=n[o](e,r,i,t)}return r};F.parse=Te;var qe=function(e,n){return function(r,i,o,c){n(r,i,o)&&c(r,e,i,o)}};F.conditional=qe;var Pe=function(e,n){return function(r,i,o,c){for(var a=[],f=r.pos;n(r,i,o);){var u={};if(c(r,e,i,u),r.pos===f)break;f=r.pos,a.push(u)}return a}};F.loop=Pe});var ee=E(k=>{"use strict";Object.defineProperty(k,"__esModule",{value:!0});k.readBits=k.readArray=k.readUnsigned=k.readString=k.peekBytes=k.readBytes=k.peekByte=k.readByte=k.buildStream=void 0;var Ee=function(e){return{data:e,pos:0}};k.buildStream=Ee;var se=function(){return function(e){return e.data[e.pos++]}};k.readByte=se;var Ge=function(){var e=arguments.length>0&&arguments[0]!==void 0?arguments[0]:0;return function(n){return n.data[n.pos+e]}};k.peekByte=Ge;var R=function(e){return function(n){return n.data.subarray(n.pos,n.pos+=e)}};k.readBytes=R;var De=function(e){return function(n){return n.data.subarray(n.pos,n.pos+e)}};k.peekBytes=De;var je=function(e){return function(n){return Array.from(R(e)(n)).map(function(r){return String.fromCharCode(r)}).join("")}};k.readString=je;var Oe=function(e){return function(n){var r=R(2)(n);return e?(r[1]<<8)+r[0]:(r[0]<<8)+r[1]}};k.readUnsigned=Oe;var Re=function(e,n){return function(r,i,o){for(var c=typeof n=="function"?n(r,i,o):n,a=R(e),f=new Array(c),u=0;u<c;u++)f[u]=a(r);return f}};k.readArray=Re;var Ve=function(e,n,r){for(var i=0,o=0;o<r;o++)i+=e[n+o]&&Math.pow(2,r-o-1);return i},Le=function(e){return function(n){for(var r=se()(n),i=new Array(8),o=0;o<8;o++)i[7-o]=!!(r&1<<o);return Object.keys(e).reduce(function(c,a){var f=e[a];return f.length?c[a]=Ve(i,f.index,f.length):c[a]=i[f.index],c},{})}};k.readBits=Le});var le=E(L=>{"use strict";Object.defineProperty(L,"__esModule",{value:!0});L.default=void 0;var T=$(),y=ee(),V={blocks:function(e){for(var n=0,r=[],i=e.data.length,o=0,c=(0,y.readByte)()(e);c!==n&&c;c=(0,y.readByte)()(e)){if(e.pos+c>=i){var a=i-e.pos;r.push((0,y.readBytes)(a)(e)),o+=a;break}r.push((0,y.readBytes)(c)(e)),o+=c}for(var f=new Uint8Array(o),u=0,l=0;l<r.length;l++)f.set(r[l],u),u+=r[l].length;return f}},He=(0,T.conditional)({gce:[{codes:(0,y.readBytes)(2)},{byteSize:(0,y.readByte)()},{extras:(0,y.readBits)({future:{index:0,length:3},disposal:{index:3,length:3},userInput:{index:6},transparentColorGiven:{index:7}})},{delay:(0,y.readUnsigned)(!0)},{transparentColorIndex:(0,y.readByte)()},{terminator:(0,y.readByte)()}]},function(t){var e=(0,y.peekBytes)(2)(t);return e[0]===33&&e[1]===249}),Ne=(0,T.conditional)({image:[{code:(0,y.readByte)()},{descriptor:[{left:(0,y.readUnsigned)(!0)},{top:(0,y.readUnsigned)(!0)},{width:(0,y.readUnsigned)(!0)},{height:(0,y.readUnsigned)(!0)},{lct:(0,y.readBits)({exists:{index:0},interlaced:{index:1},sort:{index:2},future:{index:3,length:2},size:{index:5,length:3}})}]},(0,T.conditional)({lct:(0,y.readArray)(3,function(t,e,n){return Math.pow(2,n.descriptor.lct.size+1)})},function(t,e,n){return n.descriptor.lct.exists}),{data:[{minCodeSize:(0,y.readByte)()},V]}]},function(t){return(0,y.peekByte)()(t)===44}),Ze=(0,T.conditional)({text:[{codes:(0,y.readBytes)(2)},{blockSize:(0,y.readByte)()},{preData:function(e,n,r){return(0,y.readBytes)(r.text.blockSize)(e)}},V]},function(t){var e=(0,y.peekBytes)(2)(t);return e[0]===33&&e[1]===1}),Ke=(0,T.conditional)({application:[{codes:(0,y.readBytes)(2)},{blockSize:(0,y.readByte)()},{id:function(e,n,r){return(0,y.readString)(r.blockSize)(e)}},V]},function(t){var e=(0,y.peekBytes)(2)(t);return e[0]===33&&e[1]===255}),We=(0,T.conditional)({comment:[{codes:(0,y.readBytes)(2)},V]},function(t){var e=(0,y.peekBytes)(2)(t);return e[0]===33&&e[1]===254}),Xe=[{header:[{signature:(0,y.readString)(3)},{version:(0,y.readString)(3)}]},{lsd:[{width:(0,y.readUnsigned)(!0)},{height:(0,y.readUnsigned)(!0)},{gct:(0,y.readBits)({exists:{index:0},resolution:{index:1,length:3},sort:{index:4},size:{index:5,length:3}})},{backgroundColorIndex:(0,y.readByte)()},{pixelAspectRatio:(0,y.readByte)()}]},(0,T.conditional)({gct:(0,y.readArray)(3,function(t,e){return Math.pow(2,e.lsd.gct.size+1)})},function(t,e){return e.lsd.gct.exists}),{frames:(0,T.loop)([He,Ke,We,Ne,Ze],function(t){var e=(0,y.peekByte)()(t);return e===33||e===44})}],Ye=Xe;L.default=Ye});var ue=E(H=>{"use strict";Object.defineProperty(H,"__esModule",{value:!0});H.deinterlace=void 0;var Je=function(e,n){for(var r=new Array(e.length),i=e.length/n,o=function(g,h){var d=e.slice(h*n,(h+1)*n);r.splice.apply(r,[g*n,n].concat(d))},c=[0,4,2,1],a=[8,8,4,2],f=0,u=0;u<4;u++)for(var l=c[u];l<i;l+=a[u])o(l,f),f++;return r};H.deinterlace=Je});var fe=E(N=>{"use strict";Object.defineProperty(N,"__esModule",{value:!0});N.lzw=void 0;var Qe=function(e,n,r){var i=4096,o=-1,c=r,a,f,u,l,s,g,h,I,d,v,A,_,m,b,z,C,p=new Array(r),M=new Array(i),B=new Array(i),w=new Array(i+1);for(_=e,f=1<<_,s=f+1,a=f+2,h=o,l=_+1,u=(1<<l)-1,d=0;d<f;d++)M[d]=0,B[d]=d;var A,I,x,m,b,C,z;for(A=I=x=m=b=C=z=0,v=0;v<c;){if(b===0){if(I<l){A+=n[z]<<I,I+=8,z++;continue}if(d=A&u,A>>=l,I-=l,d>a||d==s)break;if(d==f){l=_+1,u=(1<<l)-1,a=f+2,h=o;continue}if(h==o){w[b++]=B[d],h=d,m=d;continue}for(g=d,d==a&&(w[b++]=m,d=h);d>f;)w[b++]=B[d],d=M[d];m=B[d]&255,w[b++]=m,a<i&&(M[a]=h,B[a]=m,a++,(a&u)===0&&a<i&&(l++,u+=a)),h=g}b--,p[C++]=w[b],v++}for(v=C;v<c;v++)p[v]=0;return p};N.lzw=Qe});var pe=E(q=>{"use strict";Object.defineProperty(q,"__esModule",{value:!0});q.decompressFrames=q.decompressFrame=q.parseGIF=void 0;var $e=it(le()),et=$(),tt=ee(),rt=ue(),nt=fe();function it(t){return t&&t.__esModule?t:{default:t}}var ot=function(e){var n=new Uint8Array(e);return(0,et.parse)((0,tt.buildStream)(n),$e.default)};q.parseGIF=ot;var at=function(e){for(var n=e.pixels.length,r=new Uint8ClampedArray(n*4),i=0;i<n;i++){var o=i*4,c=e.pixels[i],a=e.colorTable[c]||[0,0,0];r[o]=a[0],r[o+1]=a[1],r[o+2]=a[2],r[o+3]=c!==e.transparentIndex?255:0}return r},de=function(e,n,r){if(!e.image){console.warn("gif frame does not have associated image.");return}var i=e.image,o=i.descriptor.width*i.descriptor.height,c=(0,nt.lzw)(i.data.minCodeSize,i.data.blocks,o);i.descriptor.lct.interlaced&&(c=(0,rt.deinterlace)(c,i.descriptor.width));var a={pixels:c,dims:{top:e.image.descriptor.top,left:e.image.descriptor.left,width:e.image.descriptor.width,height:e.image.descriptor.height}};return i.descriptor.lct&&i.descriptor.lct.exists?a.colorTable=i.lct:a.colorTable=n,e.gce&&(a.delay=(e.gce.delay||10)*10,a.disposalType=e.gce.extras.disposal,e.gce.extras.transparentColorGiven&&(a.transparentIndex=e.gce.transparentColorIndex)),r&&(a.patch=at(a)),a};q.decompressFrame=de;var ct=function(e,n){return e.frames.filter(function(r){return r.image}).map(function(r){return de(r,e.gct,n)})};q.decompressFrames=ct});var Se=E(ie=>{var he=Object.defineProperty,st=t=>he(t,"__esModule",{value:!0}),lt=(t,e)=>{for(var n in e)he(t,n,{get:e[n],enumerable:!0})};st(ie);lt(ie,{GIFEncoder:()=>ke,applyPalette:()=>wt,default:()=>Mt,nearestColor:()=>_t,nearestColorIndex:()=>_e,nearestColorIndexWithDistance:()=>Ae,prequantize:()=>ht,quantize:()=>yt,snapColorsToPalette:()=>xt});var ut={signature:"GIF",version:"89a",trailer:59,extensionIntroducer:33,applicationExtensionLabel:255,graphicControlExtensionLabel:249,imageSeparator:44,signatureSize:3,versionSize:3,globalColorTableFlagMask:128,colorResolutionMask:112,sortFlagMask:8,globalColorTableSizeMask:7,applicationIdentifierSize:8,applicationAuthCodeSize:3,disposalMethodMask:28,userInputFlagMask:2,transparentColorFlagMask:1,localColorTableFlagMask:128,interlaceFlagMask:64,idSortFlagMask:32,localColorTableSizeMask:7};function we(t=256){let e=0,n=new Uint8Array(t);return{get buffer(){return n.buffer},reset(){e=0},bytesView(){return n.subarray(0,e)},bytes(){return n.slice(0,e)},writeByte(i){r(e+1),n[e]=i,e++},writeBytes(i,o=0,c=i.length){r(e+c);for(let a=0;a<c;a++)n[e++]=i[a+o]},writeBytesView(i,o=0,c=i.byteLength){r(e+c),n.set(i.subarray(o,o+c),e),e+=c}};function r(i){var o=n.length;if(o>=i)return;var c=1024*1024;i=Math.max(i,o*(o<c?2:1.125)>>>0),o!=0&&(i=Math.max(i,256));let a=n;n=new Uint8Array(i),e>0&&n.set(a.subarray(0,e),0)}}var te=12,ge=5003,ft=[0,1,3,7,15,31,63,127,255,511,1023,2047,4095,8191,16383,32767,65535];function dt(t,e,n,r,i=we(512),o=new Uint8Array(256),c=new Int32Array(ge),a=new Int32Array(ge)){let f=c.length,u=Math.max(2,r);o.fill(0),a.fill(0),c.fill(-1);let l=0,s=0,g=u+1,h=g,d=!1,v=h,_=(1<<v)-1,p=1<<g-1,M=p+1,B=p+2,w=0,A=n[0],I=0;for(let b=f;b<65536;b*=2)++I;I=8-I,i.writeByte(u),m(p);let x=n.length;for(let b=1;b<x;b++)e:{let C=n[b],z=(C<<te)+A,S=C<<I^A;if(c[S]===z){A=a[S];break e}let Y=S===0?1:f-S;for(;c[S]>=0;)if(S-=Y,S<0&&(S+=f),c[S]===z){A=a[S];break e}m(A),A=C,B<1<<te?(a[S]=B++,c[S]=z):(c.fill(-1),B=p+2,d=!0,m(p))}return m(A),m(M),i.writeByte(0),i.bytesView();function m(b){for(l&=ft[s],s>0?l|=b<<s:l=b,s+=v;s>=8;)o[w++]=l&255,w>=254&&(i.writeByte(w),i.writeBytesView(o,0,w),w=0),l>>=8,s-=8;if((B>_||d)&&(d?(v=h,_=(1<<v)-1,d=!1):(++v,_=v===te?1<<v:(1<<v)-1)),b==M){for(;s>0;)o[w++]=l&255,w>=254&&(i.writeByte(w),i.writeBytesView(o,0,w),w=0),l>>=8,s-=8;w>0&&(i.writeByte(w),i.writeBytesView(o,0,w),w=0)}}}var pt=dt;function be(t,e,n){return t<<8&63488|e<<2&992|n>>3}function Be(t,e,n,r){return t>>4|e&240|(n&240)<<4|(r&240)<<8}function xe(t,e,n){return t>>4<<8|e&240|n>>4}function Z(t,e,n){return t<e?e:t>n?n:t}function O(t){return t*t}function ye(t,e,n){var r=0,i=1e100;let o=t[e],c=o.cnt,a=o.ac,f=o.rc,u=o.gc,l=o.bc;for(var s=o.fw;s!=0;s=t[s].fw){let h=t[s],d=h.cnt,v=c*d/(c+d);if(!(v>=i)){var g=0;n&&(g+=v*O(h.ac-a),g>=i)||(g+=v*O(h.rc-f),!(g>=i)&&(g+=v*O(h.gc-u),!(g>=i)&&(g+=v*O(h.bc-l),!(g>=i)&&(i=g,r=s))))}}o.err=i,o.nn=r}function re(){return{ac:0,rc:0,gc:0,bc:0,cnt:0,nn:0,fw:0,bk:0,tm:0,mtm:0,err:0}}function gt(t,e){let n=e==="rgb444"?4096:65536,r=new Array(n),i=t.length;if(e==="rgba4444")for(let o=0;o<i;++o){let c=t[o],a=c>>24&255,f=c>>16&255,u=c>>8&255,l=c&255,s=Be(l,u,f,a),g=s in r?r[s]:r[s]=re();g.rc+=l,g.gc+=u,g.bc+=f,g.ac+=a,g.cnt++}else if(e==="rgb444")for(let o=0;o<i;++o){let c=t[o],a=c>>16&255,f=c>>8&255,u=c&255,l=xe(u,f,a),s=l in r?r[l]:r[l]=re();s.rc+=u,s.gc+=f,s.bc+=a,s.cnt++}else for(let o=0;o<i;++o){let c=t[o],a=c>>16&255,f=c>>8&255,u=c&255,l=be(u,f,a),s=l in r?r[l]:r[l]=re();s.rc+=u,s.gc+=f,s.bc+=a,s.cnt++}return r}function yt(t,e,n={}){let{format:r="rgb565",clearAlpha:i=!0,clearAlphaColor:o=0,clearAlphaThreshold:c=0,oneBitAlpha:a=!1}=n;if(!t||!t.buffer)throw new Error("quantize() expected RGBA Uint8Array data");if(!(t instanceof Uint8Array)&&!(t instanceof Uint8ClampedArray))throw new Error("quantize() expected RGBA Uint8Array data");let f=new Uint32Array(t.buffer),u=n.useSqrt!==!1,l=r==="rgba4444",s=gt(f,r),g=s.length,h=g-1,d=new Uint32Array(g+1);for(var v=0,p=0;p<g;++p){let U=s[p];if(U!=null){var _=1/U.cnt;l&&(U.ac*=_),U.rc*=_,U.gc*=_,U.bc*=_,s[v++]=U}}O(e)/v<.022&&(u=!1);for(var p=0;p<v-1;++p)s[p].fw=p+1,s[p+1].bk=p,u&&(s[p].cnt=Math.sqrt(s[p].cnt));u&&(s[p].cnt=Math.sqrt(s[p].cnt));var M,B,w;for(p=0;p<v;++p){ye(s,p,!1);var A=s[p].err;for(B=++d[0];B>1&&(w=B>>1,!(s[M=d[w]].err<=A));B=w)d[B]=M;d[B]=p}var I=v-e;for(p=0;p<I;){for(var x;;){var m=d[1];if(x=s[m],x.tm>=x.mtm&&s[x.nn].mtm<=x.tm)break;x.mtm==h?m=d[1]=d[d[0]--]:(ye(s,m,!1),x.tm=p);var A=s[m].err;for(B=1;(w=B+B)<=d[0]&&(w<d[0]&&s[d[w]].err>s[d[w+1]].err&&w++,!(A<=s[M=d[w]].err));B=w)d[B]=M;d[B]=m}var b=s[x.nn],C=x.cnt,z=b.cnt,_=1/(C+z);l&&(x.ac=_*(C*x.ac+z*b.ac)),x.rc=_*(C*x.rc+z*b.rc),x.gc=_*(C*x.gc+z*b.gc),x.bc=_*(C*x.bc+z*b.bc),x.cnt+=b.cnt,x.mtm=++p,s[b.bk].fw=b.fw,s[b.fw].bk=b.bk,b.mtm=h}let S=[];var Y=0;for(p=0;;++Y){let J=Z(Math.round(s[p].rc),0,255),U=Z(Math.round(s[p].gc),0,255),Q=Z(Math.round(s[p].bc),0,255),D=255;l&&(D=Z(Math.round(s[p].ac),0,255),a&&(D=D<=(typeof a=="number"?a:127)?0:255),i&&D<=c&&(J=U=Q=o,D=0));let oe=l?[J,U,Q,D]:[J,U,Q];if(vt(S,oe)||S.push(oe),(p=s[p].fw)==0)break}return S}function vt(t,e){for(let n=0;n<t.length;n++){let r=t[n],i=r[0]===e[0]&&r[1]===e[1]&&r[2]===e[2],o=r.length>=4&&e.length>=4?r[3]===e[3]:!0;if(i&&o)return!0}return!1}function W(t,e){var n=0,r;for(r=0;r<t.length;r++){let i=t[r]-e[r];n+=i*i}return n}function K(t,e){return e>1?Math.round(t/e)*e:t}function ht(t,{roundRGB:e=5,roundAlpha:n=10,oneBitAlpha:r=null}={}){let i=new Uint32Array(t.buffer);for(let o=0;o<i.length;o++){let c=i[o],a=c>>24&255,f=c>>16&255,u=c>>8&255,l=c&255;a=K(a,n),r&&(a=a<=(typeof r=="number"?r:127)?0:255),l=K(l,e),u=K(u,e),f=K(f,e),i[o]=a<<24|f<<16|u<<8|l<<0}}function wt(t,e,n="rgb565"){if(!t||!t.buffer)throw new Error("quantize() expected RGBA Uint8Array data");if(!(t instanceof Uint8Array)&&!(t instanceof Uint8ClampedArray))throw new Error("quantize() expected RGBA Uint8Array data");if(e.length>256)throw new Error("applyPalette() only works with 256 colors or less");let r=new Uint32Array(t.buffer),i=r.length,o=n==="rgb444"?4096:65536,c=new Uint8Array(i),a=new Array(o),f=n==="rgba4444";if(n==="rgba4444")for(let u=0;u<i;u++){let l=r[u],s=l>>24&255,g=l>>16&255,h=l>>8&255,d=l&255,v=Be(d,h,g,s),_=v in a?a[v]:a[v]=bt(d,h,g,s,e);c[u]=_}else{let u=n==="rgb444"?xe:be;for(let l=0;l<i;l++){let s=r[l],g=s>>16&255,h=s>>8&255,d=s&255,v=u(d,h,g),_=v in a?a[v]:a[v]=Bt(d,h,g,e);c[l]=_}}return c}function bt(t,e,n,r,i){let o=0,c=1e100;for(let a=0;a<i.length;a++){let f=i[a],u=f[3],l=G(u-r);if(l>c)continue;let s=f[0];if(l+=G(s-t),l>c)continue;let g=f[1];if(l+=G(g-e),l>c)continue;let h=f[2];l+=G(h-n),!(l>c)&&(c=l,o=a)}return o}function Bt(t,e,n,r){let i=0,o=1e100;for(let c=0;c<r.length;c++){let a=r[c],f=a[0],u=G(f-t);if(u>o)continue;let l=a[1];if(u+=G(l-e),u>o)continue;let s=a[2];u+=G(s-n),!(u>o)&&(o=u,i=c)}return i}function xt(t,e,n=5){if(!t.length||!e.length)return;let r=t.map(c=>c.slice(0,3)),i=n*n,o=t[0].length;for(let c=0;c<e.length;c++){let a=e[c];a.length<o?a=[a[0],a[1],a[2],255]:a.length>o?a=a.slice(0,3):a=a.slice();let f=Ae(r,a.slice(0,3),W),u=f[0],l=f[1];l>0&&l<=i&&(t[u]=a)}}function G(t){return t*t}function _e(t,e,n=W){let r=1/0,i=-1;for(let o=0;o<t.length;o++){let c=t[o],a=n(e,c);a<r&&(r=a,i=o)}return i}function Ae(t,e,n=W){let r=1/0,i=-1;for(let o=0;o<t.length;o++){let c=t[o],a=n(e,c);a<r&&(r=a,i=o)}return[i,r]}function _t(t,e,n=W){return t[_e(t,e,n)]}function ke(t={}){let{initialCapacity:e=4096,auto:n=!0}=t,r=we(e),i=5003,o=new Uint8Array(256),c=new Int32Array(i),a=new Int32Array(i),f=!1;return{reset(){r.reset(),f=!1},finish(){r.writeByte(ut.trailer)},bytes(){return r.bytes()},bytesView(){return r.bytesView()},get buffer(){return r.buffer},get stream(){return r},writeHeader:u,writeFrame(l,s,g,h={}){let{transparent:d=!1,transparentIndex:v=0,delay:_=0,palette:p=null,repeat:M=0,colorDepth:B=8,dispose:w=-1}=h,A=!1;if(n?f||(A=!0,u(),f=!0):A=!!h.first,s=Math.max(0,Math.floor(s)),g=Math.max(0,Math.floor(g)),A){if(!p)throw new Error("First frame must include a { palette } option");kt(r,s,g,p,B),ve(r,p),M>=0&&mt(r,M)}let I=Math.round(_/10);At(r,w,I,d,v);let x=!!p&&!A;St(r,s,g,x?p:null),x&&ve(r,p),It(r,l,s,g,B,o,c,a)}};function u(){me(r,"GIF89a")}}function At(t,e,n,r,i){t.writeByte(33),t.writeByte(249),t.writeByte(4),i<0&&(i=0,r=!1);var o,c;r?(o=1,c=2):(o=0,c=0),e>=0&&(c=e&7),c<<=2,t.writeByte(0|c|0|o),P(t,n),t.writeByte(i||0),t.writeByte(0)}function kt(t,e,n,r,i=8){let a=ne(r.length)-1,f=128|i-1<<4|0|a,u=0,l=0;P(t,e),P(t,n),t.writeBytes([f,u,l])}function mt(t,e){t.writeByte(33),t.writeByte(255),t.writeByte(11),me(t,"NETSCAPE2.0"),t.writeByte(3),t.writeByte(1),P(t,e),t.writeByte(0)}function ve(t,e){let n=1<<ne(e.length);for(let r=0;r<n;r++){let i=[0,0,0];r<e.length&&(i=e[r]),t.writeByte(i[0]),t.writeByte(i[1]),t.writeByte(i[2])}}function St(t,e,n,r){if(t.writeByte(44),P(t,0),P(t,0),P(t,e),P(t,n),r){let c=ne(r.length)-1;t.writeByte(128|c)}else t.writeByte(0)}function It(t,e,n,r,i=8,o,c,a){pt(n,r,e,i,t,o,c,a)}function P(t,e){t.writeByte(e&255),t.writeByte(e>>8&255)}function me(t,e){for(var n=0;n<e.length;n++)t.writeByte(e.charCodeAt(n))}function ne(t){return Math.max(Math.ceil(Math.log2(t)),1)}var Mt=ke});var X=ce(pe()),j=ce(Se());window.GIFLib={parseGIF:X.parseGIF,decompressFrames:X.decompressFrames,GIFEncoder:j.GIFEncoder,quantize:j.quantize,applyPalette:j.applyPalette};})();
+<script>(()=>{var Me=Object.create;var oe=Object.defineProperty;var Ie=Object.getOwnPropertyDescriptor;var Ce=Object.getOwnPropertyNames;var ze=Object.getPrototypeOf,Ue=Object.prototype.hasOwnProperty;var E=(t,e)=>()=>{try{return e||t((e={exports:{}}).exports,e),e.exports}catch(n){throw e=0,n}};var Fe=(t,e,n,r)=>{if(e&&typeof e=="object"||typeof e=="function")for(let i of Ce(e))!Ue.call(t,i)&&i!==n&&oe(t,i,{get:()=>e[i],enumerable:!(r=Ie(e,i))||r.enumerable});return t};var ae=(t,e,n)=>(n=t!=null?Me(ze(t)):{},Fe(e||!t||!t.__esModule?oe(n,"default",{value:t,enumerable:!0}):n,t));var Q=E(F=>{"use strict";Object.defineProperty(F,"__esModule",{value:!0});F.loop=F.conditional=F.parse=void 0;var Te=function t(e,n){var r=arguments.length>2&&arguments[2]!==void 0?arguments[2]:{},i=arguments.length>3&&arguments[3]!==void 0?arguments[3]:r;if(Array.isArray(n))n.forEach(function(c){return t(e,c,r,i)});else if(typeof n=="function")n(e,r,i,t);else{var o=Object.keys(n)[0];Array.isArray(n[o])?(i[o]={},t(e,n[o],r,i[o])):i[o]=n[o](e,r,i,t)}return r};F.parse=Te;var qe=function(e,n){return function(r,i,o,c){n(r,i,o)&&c(r,e,i,o)}};F.conditional=qe;var Pe=function(e,n){return function(r,i,o,c){for(var a=[],f=r.pos;n(r,i,o);){var u={};if(c(r,e,i,u),r.pos===f)break;f=r.pos,a.push(u)}return a}};F.loop=Pe});var $=E(k=>{"use strict";Object.defineProperty(k,"__esModule",{value:!0});k.readBits=k.readArray=k.readUnsigned=k.readString=k.peekBytes=k.readBytes=k.peekByte=k.readByte=k.buildStream=void 0;var Ee=function(e){return{data:e,pos:0}};k.buildStream=Ee;var ce=function(){return function(e){return e.data[e.pos++]}};k.readByte=ce;var Ge=function(){var e=arguments.length>0&&arguments[0]!==void 0?arguments[0]:0;return function(n){return n.data[n.pos+e]}};k.peekByte=Ge;var O=function(e){return function(n){return n.data.subarray(n.pos,n.pos+=e)}};k.readBytes=O;var De=function(e){return function(n){return n.data.subarray(n.pos,n.pos+e)}};k.peekBytes=De;var je=function(e){return function(n){return Array.from(O(e)(n)).map(function(r){return String.fromCharCode(r)}).join("")}};k.readString=je;var Oe=function(e){return function(n){var r=O(2)(n);return e?(r[1]<<8)+r[0]:(r[0]<<8)+r[1]}};k.readUnsigned=Oe;var Re=function(e,n){return function(r,i,o){for(var c=typeof n=="function"?n(r,i,o):n,a=O(e),f=new Array(c),u=0;u<c;u++)f[u]=a(r);return f}};k.readArray=Re;var Ve=function(e,n,r){for(var i=0,o=0;o<r;o++)i+=e[n+o]&&Math.pow(2,r-o-1);return i},Le=function(e){return function(n){for(var r=ce()(n),i=new Array(8),o=0;o<8;o++)i[7-o]=!!(r&1<<o);return Object.keys(e).reduce(function(c,a){var f=e[a];return f.length?c[a]=Ve(i,f.index,f.length):c[a]=i[f.index],c},{})}};k.readBits=Le});var se=E(V=>{"use strict";Object.defineProperty(V,"__esModule",{value:!0});V.default=void 0;var T=Q(),y=$(),R={blocks:function(e){for(var n=0,r=[],i=e.data.length,o=0,c=(0,y.readByte)()(e);c!==n&&c;c=(0,y.readByte)()(e)){if(e.pos+c>=i){var a=i-e.pos;r.push((0,y.readBytes)(a)(e)),o+=a;break}r.push((0,y.readBytes)(c)(e)),o+=c}for(var f=new Uint8Array(o),u=0,l=0;l<r.length;l++)f.set(r[l],u),u+=r[l].length;return f}},He=(0,T.conditional)({gce:[{codes:(0,y.readBytes)(2)},{byteSize:(0,y.readByte)()},{extras:(0,y.readBits)({future:{index:0,length:3},disposal:{index:3,length:3},userInput:{index:6},transparentColorGiven:{index:7}})},{delay:(0,y.readUnsigned)(!0)},{transparentColorIndex:(0,y.readByte)()},{terminator:(0,y.readByte)()}]},function(t){var e=(0,y.peekBytes)(2)(t);return e[0]===33&&e[1]===249}),Ne=(0,T.conditional)({image:[{code:(0,y.readByte)()},{descriptor:[{left:(0,y.readUnsigned)(!0)},{top:(0,y.readUnsigned)(!0)},{width:(0,y.readUnsigned)(!0)},{height:(0,y.readUnsigned)(!0)},{lct:(0,y.readBits)({exists:{index:0},interlaced:{index:1},sort:{index:2},future:{index:3,length:2},size:{index:5,length:3}})}]},(0,T.conditional)({lct:(0,y.readArray)(3,function(t,e,n){return Math.pow(2,n.descriptor.lct.size+1)})},function(t,e,n){return n.descriptor.lct.exists}),{data:[{minCodeSize:(0,y.readByte)()},R]}]},function(t){return(0,y.peekByte)()(t)===44}),Ze=(0,T.conditional)({text:[{codes:(0,y.readBytes)(2)},{blockSize:(0,y.readByte)()},{preData:function(e,n,r){return(0,y.readBytes)(r.text.blockSize)(e)}},R]},function(t){var e=(0,y.peekBytes)(2)(t);return e[0]===33&&e[1]===1}),Ke=(0,T.conditional)({application:[{codes:(0,y.readBytes)(2)},{blockSize:(0,y.readByte)()},{id:function(e,n,r){return(0,y.readString)(r.blockSize)(e)}},R]},function(t){var e=(0,y.peekBytes)(2)(t);return e[0]===33&&e[1]===255}),We=(0,T.conditional)({comment:[{codes:(0,y.readBytes)(2)},R]},function(t){var e=(0,y.peekBytes)(2)(t);return e[0]===33&&e[1]===254}),Xe=[{header:[{signature:(0,y.readString)(3)},{version:(0,y.readString)(3)}]},{lsd:[{width:(0,y.readUnsigned)(!0)},{height:(0,y.readUnsigned)(!0)},{gct:(0,y.readBits)({exists:{index:0},resolution:{index:1,length:3},sort:{index:4},size:{index:5,length:3}})},{backgroundColorIndex:(0,y.readByte)()},{pixelAspectRatio:(0,y.readByte)()}]},(0,T.conditional)({gct:(0,y.readArray)(3,function(t,e){return Math.pow(2,e.lsd.gct.size+1)})},function(t,e){return e.lsd.gct.exists}),{frames:(0,T.loop)([He,Ke,We,Ne,Ze],function(t){var e=(0,y.peekByte)()(t);return e===33||e===44})}],Ye=Xe;V.default=Ye});var le=E(L=>{"use strict";Object.defineProperty(L,"__esModule",{value:!0});L.deinterlace=void 0;var Je=function(e,n){for(var r=new Array(e.length),i=e.length/n,o=function(g,h){var d=e.slice(h*n,(h+1)*n);r.splice.apply(r,[g*n,n].concat(d))},c=[0,4,2,1],a=[8,8,4,2],f=0,u=0;u<4;u++)for(var l=c[u];l<i;l+=a[u])o(l,f),f++;return r};L.deinterlace=Je});var ue=E(H=>{"use strict";Object.defineProperty(H,"__esModule",{value:!0});H.lzw=void 0;var Qe=function(e,n,r){var i=4096,o=-1,c=r,a,f,u,l,s,g,h,M,d,v,A,_,m,b,z,C,p=new Array(r),I=new Array(i),B=new Array(i),w=new Array(i+1);for(_=e,f=1<<_,s=f+1,a=f+2,h=o,l=_+1,u=(1<<l)-1,d=0;d<f;d++)I[d]=0,B[d]=d;var A,M,x,m,b,C,z;for(A=M=x=m=b=C=z=0,v=0;v<c;){if(b===0){if(M<l){A+=n[z]<<M,M+=8,z++;continue}if(d=A&u,A>>=l,M-=l,d>a||d==s)break;if(d==f){l=_+1,u=(1<<l)-1,a=f+2,h=o;continue}if(h==o){w[b++]=B[d],h=d,m=d;continue}for(g=d,d==a&&(w[b++]=m,d=h);d>f;)w[b++]=B[d],d=I[d];m=B[d]&255,w[b++]=m,a<i&&(I[a]=h,B[a]=m,a++,(a&u)===0&&a<i&&(l++,u+=a)),h=g}b--,p[C++]=w[b],v++}for(v=C;v<c;v++)p[v]=0;return p};H.lzw=Qe});var de=E(q=>{"use strict";Object.defineProperty(q,"__esModule",{value:!0});q.decompressFrames=q.decompressFrame=q.parseGIF=void 0;var $e=it(se()),et=Q(),tt=$(),rt=le(),nt=ue();function it(t){return t&&t.__esModule?t:{default:t}}var ot=function(e){var n=new Uint8Array(e);return(0,et.parse)((0,tt.buildStream)(n),$e.default)};q.parseGIF=ot;var at=function(e){for(var n=e.pixels.length,r=new Uint8ClampedArray(n*4),i=0;i<n;i++){var o=i*4,c=e.pixels[i],a=e.colorTable[c]||[0,0,0];r[o]=a[0],r[o+1]=a[1],r[o+2]=a[2],r[o+3]=c!==e.transparentIndex?255:0}return r},fe=function(e,n,r){if(!e.image){console.warn("gif frame does not have associated image.");return}var i=e.image,o=i.descriptor.width*i.descriptor.height,c=(0,nt.lzw)(i.data.minCodeSize,i.data.blocks,o);i.descriptor.lct.interlaced&&(c=(0,rt.deinterlace)(c,i.descriptor.width));var a={pixels:c,dims:{top:e.image.descriptor.top,left:e.image.descriptor.left,width:e.image.descriptor.width,height:e.image.descriptor.height}};return i.descriptor.lct&&i.descriptor.lct.exists?a.colorTable=i.lct:a.colorTable=n,e.gce&&(a.delay=(e.gce.delay||10)*10,a.disposalType=e.gce.extras.disposal,e.gce.extras.transparentColorGiven&&(a.transparentIndex=e.gce.transparentColorIndex)),r&&(a.patch=at(a)),a};q.decompressFrame=fe;var ct=function(e,n){return e.frames.filter(function(r){return r.image}).map(function(r){return fe(r,e.gct,n)})};q.decompressFrames=ct});var me=E(ne=>{var ve=Object.defineProperty,st=t=>ve(t,"__esModule",{value:!0}),lt=(t,e)=>{for(var n in e)ve(t,n,{get:e[n],enumerable:!0})};st(ne);lt(ne,{GIFEncoder:()=>Ae,applyPalette:()=>wt,default:()=>It,nearestColor:()=>_t,nearestColorIndex:()=>xe,nearestColorIndexWithDistance:()=>_e,prequantize:()=>ht,quantize:()=>yt,snapColorsToPalette:()=>xt});var ut={signature:"GIF",version:"89a",trailer:59,extensionIntroducer:33,applicationExtensionLabel:255,graphicControlExtensionLabel:249,imageSeparator:44,signatureSize:3,versionSize:3,globalColorTableFlagMask:128,colorResolutionMask:112,sortFlagMask:8,globalColorTableSizeMask:7,applicationIdentifierSize:8,applicationAuthCodeSize:3,disposalMethodMask:28,userInputFlagMask:2,transparentColorFlagMask:1,localColorTableFlagMask:128,interlaceFlagMask:64,idSortFlagMask:32,localColorTableSizeMask:7};function he(t=256){let e=0,n=new Uint8Array(t);return{get buffer(){return n.buffer},reset(){e=0},bytesView(){return n.subarray(0,e)},bytes(){return n.slice(0,e)},writeByte(i){r(e+1),n[e]=i,e++},writeBytes(i,o=0,c=i.length){r(e+c);for(let a=0;a<c;a++)n[e++]=i[a+o]},writeBytesView(i,o=0,c=i.byteLength){r(e+c),n.set(i.subarray(o,o+c),e),e+=c}};function r(i){var o=n.length;if(o>=i)return;var c=1024*1024;i=Math.max(i,o*(o<c?2:1.125)>>>0),o!=0&&(i=Math.max(i,256));let a=n;n=new Uint8Array(i),e>0&&n.set(a.subarray(0,e),0)}}var ee=12,pe=5003,ft=[0,1,3,7,15,31,63,127,255,511,1023,2047,4095,8191,16383,32767,65535];function dt(t,e,n,r,i=he(512),o=new Uint8Array(256),c=new Int32Array(pe),a=new Int32Array(pe)){let f=c.length,u=Math.max(2,r);o.fill(0),a.fill(0),c.fill(-1);let l=0,s=0,g=u+1,h=g,d=!1,v=h,_=(1<<v)-1,p=1<<g-1,I=p+1,B=p+2,w=0,A=n[0],M=0;for(let b=f;b<65536;b*=2)++M;M=8-M,i.writeByte(u),m(p);let x=n.length;for(let b=1;b<x;b++)e:{let C=n[b],z=(C<<ee)+A,S=C<<M^A;if(c[S]===z){A=a[S];break e}let X=S===0?1:f-S;for(;c[S]>=0;)if(S-=X,S<0&&(S+=f),c[S]===z){A=a[S];break e}m(A),A=C,B<1<<ee?(a[S]=B++,c[S]=z):(c.fill(-1),B=p+2,d=!0,m(p))}return m(A),m(I),i.writeByte(0),i.bytesView();function m(b){for(l&=ft[s],s>0?l|=b<<s:l=b,s+=v;s>=8;)o[w++]=l&255,w>=254&&(i.writeByte(w),i.writeBytesView(o,0,w),w=0),l>>=8,s-=8;if((B>_||d)&&(d?(v=h,_=(1<<v)-1,d=!1):(++v,_=v===ee?1<<v:(1<<v)-1)),b==I){for(;s>0;)o[w++]=l&255,w>=254&&(i.writeByte(w),i.writeBytesView(o,0,w),w=0),l>>=8,s-=8;w>0&&(i.writeByte(w),i.writeBytesView(o,0,w),w=0)}}}var pt=dt;function we(t,e,n){return t<<8&63488|e<<2&992|n>>3}function be(t,e,n,r){return t>>4|e&240|(n&240)<<4|(r&240)<<8}function Be(t,e,n){return t>>4<<8|e&240|n>>4}function N(t,e,n){return t<e?e:t>n?n:t}function j(t){return t*t}function ge(t,e,n){var r=0,i=1e100;let o=t[e],c=o.cnt,a=o.ac,f=o.rc,u=o.gc,l=o.bc;for(var s=o.fw;s!=0;s=t[s].fw){let h=t[s],d=h.cnt,v=c*d/(c+d);if(!(v>=i)){var g=0;n&&(g+=v*j(h.ac-a),g>=i)||(g+=v*j(h.rc-f),!(g>=i)&&(g+=v*j(h.gc-u),!(g>=i)&&(g+=v*j(h.bc-l),!(g>=i)&&(i=g,r=s))))}}o.err=i,o.nn=r}function te(){return{ac:0,rc:0,gc:0,bc:0,cnt:0,nn:0,fw:0,bk:0,tm:0,mtm:0,err:0}}function gt(t,e){let n=e==="rgb444"?4096:65536,r=new Array(n),i=t.length;if(e==="rgba4444")for(let o=0;o<i;++o){let c=t[o],a=c>>24&255,f=c>>16&255,u=c>>8&255,l=c&255,s=be(l,u,f,a),g=s in r?r[s]:r[s]=te();g.rc+=l,g.gc+=u,g.bc+=f,g.ac+=a,g.cnt++}else if(e==="rgb444")for(let o=0;o<i;++o){let c=t[o],a=c>>16&255,f=c>>8&255,u=c&255,l=Be(u,f,a),s=l in r?r[l]:r[l]=te();s.rc+=u,s.gc+=f,s.bc+=a,s.cnt++}else for(let o=0;o<i;++o){let c=t[o],a=c>>16&255,f=c>>8&255,u=c&255,l=we(u,f,a),s=l in r?r[l]:r[l]=te();s.rc+=u,s.gc+=f,s.bc+=a,s.cnt++}return r}function yt(t,e,n={}){let{format:r="rgb565",clearAlpha:i=!0,clearAlphaColor:o=0,clearAlphaThreshold:c=0,oneBitAlpha:a=!1}=n;if(!t||!t.buffer)throw new Error("quantize() expected RGBA Uint8Array data");if(!(t instanceof Uint8Array)&&!(t instanceof Uint8ClampedArray))throw new Error("quantize() expected RGBA Uint8Array data");let f=new Uint32Array(t.buffer),u=n.useSqrt!==!1,l=r==="rgba4444",s=gt(f,r),g=s.length,h=g-1,d=new Uint32Array(g+1);for(var v=0,p=0;p<g;++p){let U=s[p];if(U!=null){var _=1/U.cnt;l&&(U.ac*=_),U.rc*=_,U.gc*=_,U.bc*=_,s[v++]=U}}j(e)/v<.022&&(u=!1);for(var p=0;p<v-1;++p)s[p].fw=p+1,s[p+1].bk=p,u&&(s[p].cnt=Math.sqrt(s[p].cnt));u&&(s[p].cnt=Math.sqrt(s[p].cnt));var I,B,w;for(p=0;p<v;++p){ge(s,p,!1);var A=s[p].err;for(B=++d[0];B>1&&(w=B>>1,!(s[I=d[w]].err<=A));B=w)d[B]=I;d[B]=p}var M=v-e;for(p=0;p<M;){for(var x;;){var m=d[1];if(x=s[m],x.tm>=x.mtm&&s[x.nn].mtm<=x.tm)break;x.mtm==h?m=d[1]=d[d[0]--]:(ge(s,m,!1),x.tm=p);var A=s[m].err;for(B=1;(w=B+B)<=d[0]&&(w<d[0]&&s[d[w]].err>s[d[w+1]].err&&w++,!(A<=s[I=d[w]].err));B=w)d[B]=I;d[B]=m}var b=s[x.nn],C=x.cnt,z=b.cnt,_=1/(C+z);l&&(x.ac=_*(C*x.ac+z*b.ac)),x.rc=_*(C*x.rc+z*b.rc),x.gc=_*(C*x.gc+z*b.gc),x.bc=_*(C*x.bc+z*b.bc),x.cnt+=b.cnt,x.mtm=++p,s[b.bk].fw=b.fw,s[b.fw].bk=b.bk,b.mtm=h}let S=[];var X=0;for(p=0;;++X){let Y=N(Math.round(s[p].rc),0,255),U=N(Math.round(s[p].gc),0,255),J=N(Math.round(s[p].bc),0,255),D=255;l&&(D=N(Math.round(s[p].ac),0,255),a&&(D=D<=(typeof a=="number"?a:127)?0:255),i&&D<=c&&(Y=U=J=o,D=0));let ie=l?[Y,U,J,D]:[Y,U,J];if(vt(S,ie)||S.push(ie),(p=s[p].fw)==0)break}return S}function vt(t,e){for(let n=0;n<t.length;n++){let r=t[n],i=r[0]===e[0]&&r[1]===e[1]&&r[2]===e[2],o=r.length>=4&&e.length>=4?r[3]===e[3]:!0;if(i&&o)return!0}return!1}function K(t,e){var n=0,r;for(r=0;r<t.length;r++){let i=t[r]-e[r];n+=i*i}return n}function Z(t,e){return e>1?Math.round(t/e)*e:t}function ht(t,{roundRGB:e=5,roundAlpha:n=10,oneBitAlpha:r=null}={}){let i=new Uint32Array(t.buffer);for(let o=0;o<i.length;o++){let c=i[o],a=c>>24&255,f=c>>16&255,u=c>>8&255,l=c&255;a=Z(a,n),r&&(a=a<=(typeof r=="number"?r:127)?0:255),l=Z(l,e),u=Z(u,e),f=Z(f,e),i[o]=a<<24|f<<16|u<<8|l<<0}}function wt(t,e,n="rgb565"){if(!t||!t.buffer)throw new Error("quantize() expected RGBA Uint8Array data");if(!(t instanceof Uint8Array)&&!(t instanceof Uint8ClampedArray))throw new Error("quantize() expected RGBA Uint8Array data");if(e.length>256)throw new Error("applyPalette() only works with 256 colors or less");let r=new Uint32Array(t.buffer),i=r.length,o=n==="rgb444"?4096:65536,c=new Uint8Array(i),a=new Array(o),f=n==="rgba4444";if(n==="rgba4444")for(let u=0;u<i;u++){let l=r[u],s=l>>24&255,g=l>>16&255,h=l>>8&255,d=l&255,v=be(d,h,g,s),_=v in a?a[v]:a[v]=bt(d,h,g,s,e);c[u]=_}else{let u=n==="rgb444"?Be:we;for(let l=0;l<i;l++){let s=r[l],g=s>>16&255,h=s>>8&255,d=s&255,v=u(d,h,g),_=v in a?a[v]:a[v]=Bt(d,h,g,e);c[l]=_}}return c}function bt(t,e,n,r,i){let o=0,c=1e100;for(let a=0;a<i.length;a++){let f=i[a],u=f[3],l=G(u-r);if(l>c)continue;let s=f[0];if(l+=G(s-t),l>c)continue;let g=f[1];if(l+=G(g-e),l>c)continue;let h=f[2];l+=G(h-n),!(l>c)&&(c=l,o=a)}return o}function Bt(t,e,n,r){let i=0,o=1e100;for(let c=0;c<r.length;c++){let a=r[c],f=a[0],u=G(f-t);if(u>o)continue;let l=a[1];if(u+=G(l-e),u>o)continue;let s=a[2];u+=G(s-n),!(u>o)&&(o=u,i=c)}return i}function xt(t,e,n=5){if(!t.length||!e.length)return;let r=t.map(c=>c.slice(0,3)),i=n*n,o=t[0].length;for(let c=0;c<e.length;c++){let a=e[c];a.length<o?a=[a[0],a[1],a[2],255]:a.length>o?a=a.slice(0,3):a=a.slice();let f=_e(r,a.slice(0,3),K),u=f[0],l=f[1];l>0&&l<=i&&(t[u]=a)}}function G(t){return t*t}function xe(t,e,n=K){let r=1/0,i=-1;for(let o=0;o<t.length;o++){let c=t[o],a=n(e,c);a<r&&(r=a,i=o)}return i}function _e(t,e,n=K){let r=1/0,i=-1;for(let o=0;o<t.length;o++){let c=t[o],a=n(e,c);a<r&&(r=a,i=o)}return[i,r]}function _t(t,e,n=K){return t[xe(t,e,n)]}function Ae(t={}){let{initialCapacity:e=4096,auto:n=!0}=t,r=he(e),i=5003,o=new Uint8Array(256),c=new Int32Array(i),a=new Int32Array(i),f=!1;return{reset(){r.reset(),f=!1},finish(){r.writeByte(ut.trailer)},bytes(){return r.bytes()},bytesView(){return r.bytesView()},get buffer(){return r.buffer},get stream(){return r},writeHeader:u,writeFrame(l,s,g,h={}){let{transparent:d=!1,transparentIndex:v=0,delay:_=0,palette:p=null,repeat:I=0,colorDepth:B=8,dispose:w=-1}=h,A=!1;if(n?f||(A=!0,u(),f=!0):A=!!h.first,s=Math.max(0,Math.floor(s)),g=Math.max(0,Math.floor(g)),A){if(!p)throw new Error("First frame must include a { palette } option");kt(r,s,g,p,B),ye(r,p),I>=0&&mt(r,I)}let M=Math.round(_/10);At(r,w,M,d,v);let x=!!p&&!A;St(r,s,g,x?p:null),x&&ye(r,p),Mt(r,l,s,g,B,o,c,a)}};function u(){ke(r,"GIF89a")}}function At(t,e,n,r,i){t.writeByte(33),t.writeByte(249),t.writeByte(4),i<0&&(i=0,r=!1);var o,c;r?(o=1,c=2):(o=0,c=0),e>=0&&(c=e&7),c<<=2,t.writeByte(0|c|0|o),P(t,n),t.writeByte(i||0),t.writeByte(0)}function kt(t,e,n,r,i=8){let a=re(r.length)-1,f=128|i-1<<4|0|a,u=0,l=0;P(t,e),P(t,n),t.writeBytes([f,u,l])}function mt(t,e){t.writeByte(33),t.writeByte(255),t.writeByte(11),ke(t,"NETSCAPE2.0"),t.writeByte(3),t.writeByte(1),P(t,e),t.writeByte(0)}function ye(t,e){let n=1<<re(e.length);for(let r=0;r<n;r++){let i=[0,0,0];r<e.length&&(i=e[r]),t.writeByte(i[0]),t.writeByte(i[1]),t.writeByte(i[2])}}function St(t,e,n,r){if(t.writeByte(44),P(t,0),P(t,0),P(t,e),P(t,n),r){let c=re(r.length)-1;t.writeByte(128|c)}else t.writeByte(0)}function Mt(t,e,n,r,i=8,o,c,a){pt(n,r,e,i,t,o,c,a)}function P(t,e){t.writeByte(e&255),t.writeByte(e>>8&255)}function ke(t,e){for(var n=0;n<e.length;n++)t.writeByte(e.charCodeAt(n))}function re(t){return Math.max(Math.ceil(Math.log2(t)),1)}var It=Ae});var W=ae(de()),Se=ae(me());window.GIFLib={parseGIF:W.parseGIF,decompressFrames:W.decompressFrames,quantize:Se.quantize};})();
+/* GIF 압축 엔진: 색 고르기 → 색 번호로 바꾸기(디더링) → 바뀐 부분만 자르기 → LZW(손실 가능) → GIF 파일 */
+const CORE=(()=>{
+const pnnQuant=window.GIFLib.quantize;
+const bits=n=>{let b=1;while((1<<b)<n)b++;return b};
+const cl=v=>v<0?0:v>255?255:v|0;
+
+/* ---------- 바이트 버퍼 ---------- */
+function Bytes(cap=1<<16){
+  let a=new Uint8Array(cap),n=0;
+  const grow=m=>{if(n+m<=a.length)return;let s=a.length*2;while(s<n+m)s*=2;const b=new Uint8Array(s);b.set(a.subarray(0,n));a=b};
+  return{push(v){if(n===a.length)grow(1);a[n++]=v},
+    pushAll(arr){grow(arr.length);a.set(arr,n);n+=arr.length},
+    get length(){return n},out(){return a.slice(0,n)}};
+}
+
+/* ---------- 색 고르기 (양자화) ---------- */
+// 5비트씩 묶은 색 상자(32768칸) 히스토그램
+function histo(s){
+  const C=new Float64Array(32768),R=new Float64Array(32768),G=new Float64Array(32768),B=new Float64Array(32768);
+  for(let i=0;i<s.length;i+=4){const k=(s[i]>>3)<<10|(s[i+1]>>3)<<5|(s[i+2]>>3);C[k]++;R[k]+=s[i];G[k]+=s[i+1];B[k]+=s[i+2]}
+  let n=0;for(let k=0;k<32768;k++)if(C[k])n++;
+  const r=new Float32Array(n),g=new Float32Array(n),b=new Float32Array(n),c=new Float32Array(n);
+  for(let k=0,i=0;k<32768;k++)if(C[k]){c[i]=C[k];r[i]=R[k]/C[k];g[i]=G[k]/C[k];b[i]=B[k]/C[k];i++}
+  return{n,r,g,b,c};
+}
+const asColors=(H,list)=>list.map(([r,g,b])=>[cl(Math.round(r)),cl(Math.round(g)),cl(Math.round(b))]);
+const allBins=H=>Array.from({length:H.n},(_,i)=>[H.r[i],H.g[i],H.b[i]]);
+
+// Median cut: 색이 가장 넓게 퍼진 상자를, 그 방향의 중간(픽셀 수 기준)에서 반으로 자르기를 반복
+function mcCenters(H,k){
+  const ax=[H.r,H.g,H.b];
+  const mk=ids=>{
+    let cnt=0;const lo=[1e9,1e9,1e9],hi=[-1,-1,-1];
+    for(let t=0;t<ids.length;t++){const i=ids[t];cnt+=H.c[i];
+      for(let a=0;a<3;a++){const v=ax[a][i];if(v<lo[a])lo[a]=v;if(v>hi[a])hi[a]=v}}
+    let axis=0,range=-1;for(let a=0;a<3;a++){const d=hi[a]-lo[a];if(d>range){range=d;axis=a}}
+    return{ids,cnt,axis,score:ids.length>1?range*Math.sqrt(cnt):0};
+  };
+  const boxes=[mk(Int32Array.from({length:H.n},(_,i)=>i))];
+  while(boxes.length<k){
+    let bi=-1,bs=0;for(let i=0;i<boxes.length;i++)if(boxes[i].score>bs){bs=boxes[i].score;bi=i}
+    if(bi<0)break;
+    const box=boxes[bi],a=ax[box.axis],ids=box.ids.slice().sort((x,y)=>a[x]-a[y]);
+    const half=box.cnt/2;let acc=0,cut=ids.length-1;
+    for(let i=0;i<ids.length-1;i++){acc+=H.c[ids[i]];if(acc>=half){cut=i+1;break}}
+    boxes.splice(bi,1,mk(ids.subarray(0,cut)),mk(ids.subarray(cut)));
+  }
+  return boxes.map(b=>{let r=0,g=0,bb=0,c=0;for(const i of b.ids){const w=H.c[i];r+=H.r[i]*w;g+=H.g[i]*w;bb+=H.b[i]*w;c+=w}return[r/c,g/c,bb/c]});
+}
+function medianCut(s,k){const H=histo(s);if(!H.n)return[];return asColors(H,H.n<=k?allBins(H):mcCenters(H,k))}
+
+// K-means: median cut 결과에서 출발해, "가까운 색끼리 묶고 → 평균으로 옮기기"를 반복해 다듬기
+function kmeans(s,k,iters=10){
+  const H=histo(s);if(!H.n)return[];if(H.n<=k)return asColors(H,allBins(H));
+  const cen=mcCenters(H,k),m=cen.length;
+  const cr=Float64Array.from(cen,c=>c[0]),cg=Float64Array.from(cen,c=>c[1]),cb=Float64Array.from(cen,c=>c[2]);
+  const sr=new Float64Array(m),sg=new Float64Array(m),sb=new Float64Array(m),sc=new Float64Array(m);
+  for(let it=0;it<iters;it++){
+    sr.fill(0);sg.fill(0);sb.fill(0);sc.fill(0);let moved=0;
+    for(let i=0;i<H.n;i++){
+      const r=H.r[i],g=H.g[i],b=H.b[i];let best=0,bd=Infinity;
+      for(let j=0;j<m;j++){const dr=r-cr[j];let d=dr*dr;if(d>=bd)continue;const dg=g-cg[j];d+=dg*dg;if(d>=bd)continue;const db=b-cb[j];d+=db*db;if(d<bd){bd=d;best=j}}
+      const w=H.c[i];sr[best]+=r*w;sg[best]+=g*w;sb[best]+=b*w;sc[best]+=w;
+    }
+    for(let j=0;j<m;j++)if(sc[j]){const r=sr[j]/sc[j],g=sg[j]/sc[j],b=sb[j]/sc[j];moved+=Math.abs(r-cr[j])+Math.abs(g-cg[j])+Math.abs(b-cb[j]);cr[j]=r;cg[j]=g;cb[j]=b}
+    if(moved<m*.05)break;
+  }
+  return asColors(H,Array.from({length:m},(_,j)=>[cr[j],cg[j],cb[j]]));
+}
+// PnnQuant (gifenc): 가까운 색 상자끼리 합치기를 반복. 기본값.
+function pnn(s,k){if(!s.length)return[];return pnnQuant(s,k,{format:'rgb565'}).map(p=>[p[0]|0,p[1]|0,p[2]|0])}
+const QUANT={pnn,median:medianCut,kmeans};
+
+/* ---------- 색 번호로 바꾸기 + 디더링 ---------- */
+function nearest(pal,n){
+  const cache=new Int16Array(262144).fill(-1);
+  const pr=Int32Array.from({length:n},(_,i)=>pal[i][0]),pg=Int32Array.from({length:n},(_,i)=>pal[i][1]),pb=Int32Array.from({length:n},(_,i)=>pal[i][2]);
+  return(r,g,b)=>{
+    const key=(r>>2)<<12|(g>>2)<<6|(b>>2);let v=cache[key];if(v>=0)return v;
+    let bd=Infinity;v=0;
+    for(let j=0;j<n;j++){const dr=r-pr[j];let d=dr*dr;if(d>=bd)continue;const dg=g-pg[j];d+=dg*dg;if(d>=bd)continue;const db=b-pb[j];d+=db*db;if(d<bd){bd=d;v=j}}
+    cache[key]=v;return v;
+  };
+}
+const BAYER=(()=>{let M=[[0]];for(let s=0;s<3;s++){const n=M.length,N=[];for(let y=0;y<2*n;y++){N.push([]);for(let x=0;x<2*n;x++)N[y][x]=M[y%n][x%n]*4+[0,2,3,1][(y<n?0:2)+(x<n?0:1)]}M=N}
+  return Float32Array.from(M.flat(),v=>(v+.5)/64-.5)})();
+
+function toIndex(rgba,w,h,pal,n,T,dither,str){
+  const out=new Uint8Array(w*h),near=nearest(pal,n);
+  if(dither==='bayer'){
+    const sp=str*255/Math.cbrt(Math.max(2,n));
+    for(let y=0,p=0;y<h;y++)for(let x=0;x<w;x++,p++){
+      const q=p*4;if(rgba[q+3]<128){out[p]=T;continue}
+      const o=BAYER[(y&7)*8+(x&7)]*sp;out[p]=near(cl(rgba[q]+o),cl(rgba[q+1]+o),cl(rgba[q+2]+o));
+    }
+  }else if(dither==='fs'){
+    let e0=new Float32Array((w+2)*3),e1=new Float32Array((w+2)*3);
+    for(let y=0;y<h;y++){
+      const dir=y&1?-1:1;
+      for(let s=0;s<w;s++){
+        const x=dir>0?s:w-1-s,p=y*w+x,q=p*4,e=(x+1)*3;
+        if(rgba[q+3]<128){out[p]=T;continue}
+        const r=cl(rgba[q]+e0[e]),g=cl(rgba[q+1]+e0[e+1]),b=cl(rgba[q+2]+e0[e+2]);
+        const j=near(r,g,b);out[p]=j;
+        const c=pal[j],er=(r-c[0])*str,eg=(g-c[1])*str,eb=(b-c[2])*str;
+        const f=e+dir*3,bk=e-dir*3;
+        e0[f]+=er*7/16;e0[f+1]+=eg*7/16;e0[f+2]+=eb*7/16;
+        e1[bk]+=er*3/16;e1[bk+1]+=eg*3/16;e1[bk+2]+=eb*3/16;
+        e1[e]+=er*5/16;e1[e+1]+=eg*5/16;e1[e+2]+=eb*5/16;
+        e1[f]+=er/16;e1[f+1]+=eg/16;e1[f+2]+=eb/16;
+      }
+      [e0,e1]=[e1,e0];e1.fill(0);
+    }
+  }else{
+    for(let p=0,q=0;p<w*h;p++,q+=4)out[p]=rgba[q+3]<128?T:near(rgba[q],rgba[q+1],rgba[q+2]);
+  }
+  return out;
+}
+
+/* ---------- LZW (손실 LZW 포함) ---------- */
+// 손실 LZW: 사전에 "지금 색"으로 이어지는 줄이 없으면, 충분히 비슷한 색으로 이어지는 줄을 대신 써서 코드를 아낌
+function neighbors(pal,n,thr){
+  if(thr<=0)return null;
+  const t2=thr*thr,empty=new Int16Array(0),nb=new Array(pal.length).fill(empty);
+  for(let i=0;i<n;i++){
+    const l=[];for(let j=0;j<n;j++){if(j===i)continue;const dr=pal[i][0]-pal[j][0],dg=pal[i][1]-pal[j][1],db=pal[i][2]-pal[j][2],d=dr*dr+dg*dg+db*db;if(d<=t2)l.push([d,j])}
+    l.sort((a,b)=>a[0]-b[0]);nb[i]=Int16Array.from(l.slice(0,24),v=>v[1]);
+  }
+  return nb;
+}
+const DICT=new Int16Array(1<<20),KEYS=new Int32Array(4096);
+function lzw(idx,minCode,nb){
+  const out=Bytes(Math.max(256,idx.length>>1));
+  const clear=1<<minCode,eoi=clear+1;
+  let next=eoi+1,size=minCode+1,maxcode=(1<<size)-1,nk=0,clearFlag=false,acc=0,nbits=0;
+  const emit=code=>{
+    acc|=code<<nbits;nbits+=size;
+    while(nbits>=8){out.push(acc&255);acc>>>=8;nbits-=8}
+    if(clearFlag){size=minCode+1;maxcode=(1<<size)-1;clearFlag=false}
+    else if(next>maxcode&&size<12){size++;maxcode=size===12?4096:(1<<size)-1}
+  };
+  emit(clear);
+  let cur=idx[0];
+  for(let p=1;p<idx.length;p++){
+    const k=idx[p],key=cur<<8|k;let c=DICT[key];
+    if(c){cur=c;continue}
+    if(nb){const l=nb[k];for(let t=0;t<l.length;t++){c=DICT[cur<<8|l[t]];if(c){idx[p]=l[t];break}}if(c){cur=c;continue}}
+    emit(cur);
+    if(next<4096){DICT[key]=next++;KEYS[nk++]=key}
+    else{clearFlag=true;emit(clear);for(let i=0;i<nk;i++)DICT[KEYS[i]]=0;nk=0;next=eoi+1}
+    cur=k;
+  }
+  emit(cur);emit(eoi);
+  if(nbits>0)out.push(acc&255);
+  for(let i=0;i<nk;i++)DICT[KEYS[i]]=0;
+  return out.out();
+}
+
+/* ---------- GIF 파일 쓰기 ---------- */
+function writeGIF(W,H,gct,frames){
+  const B=Bytes(1<<16);
+  const w16=v=>{B.push(v&255);B.push(v>>8&255)},str=s=>{for(const ch of s)B.push(ch.charCodeAt(0))};
+  const table=p=>{const n=1<<bits(p.length);for(let i=0;i<n;i++){const c=p[i]||[0,0,0];B.push(c[0]);B.push(c[1]);B.push(c[2])}};
+  str('GIF89a');w16(W);w16(H);
+  B.push(gct?0xf0|(bits(gct.length)-1):0x70);B.push(0);B.push(0);
+  if(gct)table(gct);
+  B.push(0x21);B.push(0xff);B.push(11);str('NETSCAPE2.0');B.push(3);B.push(1);w16(0);B.push(0);
+  for(const f of frames){
+    B.push(0x21);B.push(0xf9);B.push(4);B.push((f.dispose&7)<<2|(f.T>=0?1:0));
+    w16(Math.min(65535,Math.max(0,Math.round(f.delay/10))));B.push(f.T>=0?f.T:0);B.push(0);
+    B.push(0x2c);w16(f.x);w16(f.y);w16(f.w);w16(f.h);
+    if(f.lct){B.push(0x80|(bits(f.lct.length)-1));table(f.lct)}else B.push(0);
+    B.push(f.min);
+    for(let i=0;i<f.data.length;i+=255){const part=f.data.subarray(i,i+255);B.push(part.length);B.pushAll(part)}
+    B.push(0);
+  }
+  B.push(0x3b);
+  return B.out();
+}
+
+/* ---------- 전체 과정 ---------- */
+// 여러 프레임에서 불투명 픽셀을 고르게 뽑아 색 고르기용 표본 만들기
+function sample(list,px,max){
+  const stride=Math.max(1,Math.ceil(list.length*px/max));
+  const tmp=new Uint8ClampedArray((Math.ceil(px/stride)*list.length+1)*4);let o=0;
+  for(const a of list)for(let p=0;p<px;p+=stride){const q=p*4;if(a[q+3]>=128){tmp[o]=a[q];tmp[o+1]=a[q+1];tmp[o+2]=a[q+2];tmp[o+3]=255;o+=4}}
+  return tmp.slice(0,o);
+}
+
+async function build(frames,w,h,o){
+  const Q=QUANT[o.q]||pnn;
+  const needT=o.hasAlpha||(o.opt&&o.colors>=4);
+  const k=Math.max(1,needT?o.colors-1:o.colors);
+  const thr=o.lossy*.8,same2=thr*thr;
+  const makePal=src=>{
+    let p=Q(src,k).slice(0,k);if(!p.length)p=[[0,0,0]];
+    const n=p.length;if(needT)p.push([0,0,0]);
+    return{pal:p,n,T:needT?n:-1,nb:neighbors(p,n,thr)};
+  };
+  const G=o.pal==='global'?makePal(sample(frames.map(f=>f.rgba),w*h,400000)):null;
+  const disp=new Uint8Array(w*h*3),diff=new Uint8Array(w*h),out=[];let firstPal=null;
+  for(let i=0;i<frames.length;i++){
+    const f=frames[i],P=G||makePal(sample([f.rgba],w*h,200000)),pal=P.pal;
+    if(!firstPal)firstPal=pal.slice(0,P.n);
+    const idx=toIndex(f.rgba,w,h,pal,P.n,P.T,o.dither,o.str);
+    let x0=0,y0=0,sw=w,sh=h,sub=idx,usesT=o.hasAlpha;
+    if(o.opt&&!o.hasAlpha&&out.length){
+      // 앞 화면과 달라진 픽셀만 찾아 그 둘레 상자로 자르고, 상자 안에서도 그대로인 픽셀은 투명으로
+      let ax=w,ay=h,bx=-1,by=-1;
+      for(let y=0,p=0;y<h;y++)for(let x=0;x<w;x++,p++){
+        const c=pal[idx[p]],q=p*3,dr=c[0]-disp[q],dg=c[1]-disp[q+1],db=c[2]-disp[q+2];
+        if(dr*dr+dg*dg+db*db>same2){diff[p]=1;if(x<ax)ax=x;if(x>bx)bx=x;if(y<ay)ay=y;if(y>by)by=y}else diff[p]=0;
+      }
+      if(bx<0){out[out.length-1].delay+=f.delay;continue} // 똑같은 프레임은 앞 프레임 시간에 합치기
+      x0=ax;y0=ay;sw=bx-ax+1;sh=by-ay+1;sub=new Uint8Array(sw*sh);usesT=P.T>=0;
+      for(let y=0;y<sh;y++)for(let x=0;x<sw;x++){const p=(y0+y)*w+x0+x;sub[y*sw+x]=!diff[p]&&usesT?P.T:idx[p]}
+    }
+    const min=Math.max(2,bits(pal.length));
+    const data=lzw(sub,min,P.nb);
+    for(let y=0;y<sh;y++)for(let x=0;x<sw;x++){const v=sub[y*sw+x];if(usesT&&v===P.T)continue;const c=pal[v],q=((y0+y)*w+x0+x)*3;disp[q]=c[0];disp[q+1]=c[1];disp[q+2]=c[2]}
+    out.push({x:x0,y:y0,w:sw,h:sh,min,data,lct:G?null:pal,delay:f.delay,T:usesT?P.T:-1,dispose:o.hasAlpha?2:1});
+    if(o.progress)o.progress((i+1)/frames.length);
+    if(o.tick&&i%2===0){await o.tick();if(o.cancelled&&o.cancelled())return null}
+  }
+  return{bytes:writeGIF(w,h,G?G.pal:null,out),frames:out.length,pal:firstPal};
+}
+
+return{build,lzw,toIndex,QUANT};
+})();
+
 {
-const {parseGIF,decompressFrames,GIFEncoder,quantize,applyPalette}=window.GIFLib;
+const {parseGIF,decompressFrames}=window.GIFLib;
 const $=id=>document.getElementById(id);
 const COLORS=[2,4,8,16,32,64,128,256];
+const Q_NAME={pnn:'PnnQuant',median:'Median cut',kmeans:'K-means'},D_NAME={none:'디더링 없음',bayer:'Bayer',fs:'Floyd–Steinberg'};
+const Q_HINT={pnn:'대부분 이걸로 충분해요.',median:'빠르고 무난해요. 색 경계가 조금 거칠 수 있어요.',kmeans:'색이 가장 정확하지만 느려요. "프레임마다" 팔레트와 같이 쓰면 오래 걸려요.'};
+const D_HINT={none:'가장 가까운 색으로 칠해요. 경계가 또렷하고 용량이 가장 작아요.',bayer:'촘촘한 격자 무늬로 색 계단을 가려요. 무늬가 프레임마다 그대로라 움직이는 GIF에도 잘 맞아요.',fs:'가장 자연스럽지만, 점 무늬가 프레임마다 달라져서 움직이는 GIF는 용량이 커질 수 있어요.'};
+const PRESETS={
+  quality:{step:1,colors:256,q:'pnn',d:'none',str:60,lossy:0,opt:true},
+  balance:{step:1,colors:128,q:'pnn',d:'none',str:60,lossy:30,opt:true},
+  small:{step:2,colors:64,q:'pnn',d:'none',str:60,lossy:60,opt:true}};
+const summary=c=>[Q_NAME[c.q],D_NAME[c.d]+(c.d!=='none'?` ${c.str}%`:''),c.pal==='global'?'공통 팔레트':'프레임마다',c.lossy?`손실 ${c.lossy}`:'',c.opt?'':'전체 프레임'].filter(Boolean).join(' · ');
 const MAX_PX=40e6; // 메모리에 펼쳐 둘 수 있는 픽셀 총량(가로×세로×프레임). 넘으면 줄여서 불러와요.
 const tick=()=>new Promise(r=>setTimeout(r,0));
 const kb=b=>b<1024?b+' B':b<1048576?(b/1024).toFixed(1)+' KB':(b/1048576).toFixed(2)+' MB';
-
-/* 파이프라인: 각 단계는 교체 가능한 부품. run이 null이면 아직 안 만든 단계. */
-const QUANTIZERS=[
-  {id:'pnn',label:'PnnQuant · gifenc 내장',run:(rgba,n,fmt)=>quantize(rgba,n,{format:fmt,oneBitAlpha:fmt==='rgba4444'})},
-  {id:'median',label:'Median cut · 2단계에서 직접 구현',run:null},
-  {id:'kmeans',label:'K-means · 2단계에서 직접 구현',run:null},
-];
-const DITHERS=[
-  {id:'none',label:'없음 · 가장 가까운 색으로',run:(rgba,pal,fmt)=>applyPalette(rgba,pal,fmt)},
-  {id:'bayer',label:'Bayer · 3단계',run:null},
-  {id:'fs',label:'Floyd–Steinberg · 3단계',run:null},
-];
-const ENCODERS=[
-  {id:'gifenc',label:'gifenc LZW',make:()=>GIFEncoder()},
-  {id:'mine',label:'내가 짠 LZW · 4단계',make:null},
-  {id:'lossy',label:'손실 LZW · 4단계 보너스',make:null},
-];
-const fill=(sel,list,key)=>{sel.innerHTML=list.map(o=>`<option value="${o.id}"${o[key]?'':' disabled'}>${o.label}</option>`).join('')};
-fill($('q'),QUANTIZERS,'run');fill($('d'),DITHERS,'run');fill($('e'),ENCODERS,'make');
 
 const S={name:'',bytes:0,W:0,H:0,oW:0,oH:0,frames:[],hasAlpha:false,out:null,outW:0,outH:0,urlA:null,urlB:null,job:0,pal:'global',view:'fit'};
 
@@ -322,7 +552,7 @@ async function load(buf,name){
 
 /* ---------- 설정 읽기 ---------- */
 let scalePct=100;
-const cfg=()=>({scale:scalePct,step:+$('step').value,colors:COLORS[+$('colors').value-1],pal:S.pal,q:$('q').value,d:$('d').value,e:$('e').value});
+const cfg=()=>({scale:scalePct,step:+$('step').value,colors:COLORS[+$('colors').value-1],pal:S.pal,q:$('q').value,d:$('d').value,str:+$('str').value,lossy:+$('lossy').value,opt:$('opt').checked});
 function labels(){
   const c=cfg();
   const w=Math.max(1,Math.round(S.W*c.scale/100)),h=Math.max(1,Math.round(S.H*c.scale/100));
@@ -330,6 +560,11 @@ function labels(){
   $('vScale').textContent=`${Math.round(c.scale)}%${S.W?` · ${w}×${h}`:''}`;
   $('vStep').textContent=c.step===1?'모든 프레임':`${c.step}장 중 1장`;
   $('vColors').textContent=`${c.colors}색`;
+  $('vLossy').textContent=c.lossy?`${c.lossy}`:'끔';
+  $('vStr').textContent=`${c.str}%`;
+  $('strBox').hidden=c.d==='none';
+  for(const btn of $('presets').children){const P=PRESETS[btn.dataset.v];btn.setAttribute('aria-pressed',Object.keys(P).every(k=>k==='str'&&c.d==='none'||P[k]===c[k]))}
+  $('dHint').textContent=D_HINT[c.d];$('qHint').textContent=Q_HINT[c.q];
 }
 
 /* ---------- 인코딩 ---------- */
@@ -339,8 +574,6 @@ function schedule(){labels();clearTimeout(timer);timer=setTimeout(run,250)}
 async function run(){
   if(!S.frames.length)return;
   const job=++S.job,c=cfg(),t0=performance.now();
-  const Q=QUANTIZERS.find(x=>x.id===c.q),D=DITHERS.find(x=>x.id===c.d),E=ENCODERS.find(x=>x.id===c.e);
-  const fmt=S.hasAlpha?'rgba4444':'rgb565';
   const w=Math.max(1,Math.round(S.W*c.scale/100)),h=Math.max(1,Math.round(S.H*c.scale/100));
   $('save').hidden=true;say('인코딩 중…');
 
@@ -361,48 +594,30 @@ async function run(){
     scaled.push({rgba:dx.getImageData(0,0,w,h).data,delay:p.delay});
     if(i%8===7){await tick();if(job!==S.job)return}
   }
-  // 3) 공통 팔레트면 모든 프레임에서 고르게 픽셀을 뽑아 한 번에 양자화
-  let gpal=null;
-  if(c.pal==='global'){
-    const total=scaled.length*w*h,stride=Math.max(1,Math.ceil(total/400000));
-    const n=Math.floor(total/stride),buf=new Uint8ClampedArray(n*4);
-    let o=0,k=0;
-    for(const s of scaled)for(let i=0;i<w*h;i++){if(k++%stride===0&&o<n*4){buf.set(s.rgba.subarray(i*4,i*4+4),o);o+=4}}
-    gpal=Q.run(buf,c.colors,fmt);
-  }
-  // 4) 프레임마다: 팔레트 → 색 번호로 바꾸기 → LZW 압축
-  const enc=E.make();let firstPal=null;
-  for(let i=0;i<scaled.length;i++){
-    const s=scaled[i],pal=gpal||Q.run(s.rgba,c.colors,fmt);
-    if(!firstPal)firstPal=pal;
-    const idx=D.run(s.rgba,pal,fmt);
-    const opt={delay:s.delay,colorDepth:Math.max(1,Math.ceil(Math.log2(pal.length)))};
-    if(i===0||!gpal)opt.palette=pal;
-    if(S.hasAlpha){const t=pal.findIndex(p=>p[3]===0);if(t>=0){opt.transparent=true;opt.transparentIndex=t}opt.dispose=2}
-    enc.writeFrame(idx,w,h,opt);
-    $('encBar').style.width=(100*(i+1)/scaled.length)+'%';
-    if(i%2===0){await tick();if(job!==S.job)return}
-  }
-  enc.finish();
-  const out=enc.bytes(),ms=performance.now()-t0;
+  // 3) 색 고르기 → 색 번호 → 바뀐 부분만 → LZW (core.js)
+  const res=await CORE.build(scaled,w,h,{q:c.q,colors:c.colors,pal:c.pal,dither:c.d,str:c.str/100,lossy:c.lossy,opt:c.opt,hasAlpha:S.hasAlpha,
+    tick,cancelled:()=>job!==S.job,progress:v=>{$('encBar').style.width=(100*v)+'%'}});
+  if(!res)return;
+  const out=res.bytes,ms=performance.now()-t0;
   $('encBar').style.width='0%';
   Object.assign(S,{out,outW:w,outH:h});
   if(S.urlB)URL.revokeObjectURL(S.urlB);
   S.urlB=URL.createObjectURL(new Blob([out],{type:'image/gif'}));
   $('imgB').src=S.urlB;
   layout();
-  show(c,w,h,scaled,ms,firstPal);
+  show(c,w,h,scaled,ms,res.pal,res.frames);
 }
 
 /* ---------- 결과 표시 ---------- */
-const HEAD=['크기','프레임','색상','팔레트','용량','원본 대비','시간'];
-function show(c,w,h,scaled,ms,pal){
+const HEAD=['크기','프레임','색상','설정','용량','원본 대비','시간'];
+function show(c,w,h,scaled,ms,pal,nOut){
   const a=S.bytes,b=S.out.length,pct=Math.round(100*b/a),max=Math.max(a,b);
   $('sizeB').textContent=kb(b);
   $('ratio').textContent=b<a?`원본의 ${pct}% · ${100-pct}% 줄었어요`:`원본의 ${pct}% · 오히려 커졌어요`;
+  $('tip').hidden=b<a;
   $('bars').innerHTML=[['원본',a,''],['결과',b,'r']].map(([l,v,k])=>`<div class="bar ${k}"><span>${l}</span><s style="width:${(100*v/max).toFixed(1)}%"></s><em>${kb(v)}</em></div>`).join('');
   $('sDim').textContent=`${w}×${h}`;
-  $('sFr').textContent=`${scaled.length} / ${S.frames.length}`;
+  $('sFr').textContent=`${nOut} / ${S.frames.length}`;
   $('sDur').textContent=(scaled.reduce((s,f)=>s+f.delay,0)/1000).toFixed(2)+'초';
   $('sTime').textContent=Math.round(ms)+' ms';
   $('palN').textContent=`· ${pal.length}색`;
@@ -412,7 +627,7 @@ function show(c,w,h,scaled,ms,pal){
   say('');
   const tb=$('log').tBodies[0],tr=document.createElement('tr');
   tr.tabIndex=0;tr.dataset.c=JSON.stringify(c);
-  [`${Math.round(c.scale)}% · ${w}×${h}`,c.step===1?'전부':`${c.step}장 중 1`,`${c.colors}색`,c.pal==='global'?'공통':'프레임마다',kb(b),pct+'%',Math.round(ms)+' ms']
+  [`${Math.round(c.scale)}% · ${w}×${h}`,c.step===1?'전부':`${c.step}장 중 1`,`${c.colors}색`,summary(c),kb(b),pct+'%',Math.round(ms)+' ms']
     .forEach((v,i)=>{const td=document.createElement('td');td.textContent=v;td.dataset.l=HEAD[i];if(i>3)td.className='n';tr.append(td)});
   tb.prepend(tr);while(tb.rows.length>12)tb.lastElementChild.remove();
 }
@@ -424,15 +639,24 @@ $('scale').addEventListener('input',()=>{scalePct=+$('scale').value;schedule()})
 $('wpx').addEventListener('input',()=>{const v=Math.round(+$('wpx').value);if(!S.W||!v||v<1)return;
   scalePct=100*Math.min(v,S.W)/S.W;$('scale').value=Math.round(scalePct/5)*5;schedule()});
 $('wpx').addEventListener('change',()=>{if(S.W)$('wpx').value=Math.max(1,Math.round(S.W*scalePct/100))});
-['q','d','e'].forEach(id=>$(id).addEventListener('change',schedule));
+['q','d'].forEach(id=>$(id).addEventListener('change',schedule));
+['str','lossy'].forEach(id=>$(id).addEventListener('input',schedule));
+$('opt').addEventListener('change',schedule);
+$('presets').addEventListener('click',ev=>{const b=ev.target.closest('button');if(b)apply(PRESETS[b.dataset.v])});
 $('pal').addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b)return;
   S.pal=b.dataset.v;for(const x of $('pal').children)x.setAttribute('aria-pressed',x===b);schedule()});
 $('log').tBodies[0].addEventListener('click',ev=>restore(ev.target.closest('tr')));
 $('log').tBodies[0].addEventListener('keydown',ev=>{if(ev.key==='Enter')restore(ev.target.closest('tr'))});
-function restore(tr){if(!tr)return;const c=JSON.parse(tr.dataset.c);
-  scalePct=c.scale;$('scale').value=Math.round(c.scale/5)*5;$('step').value=c.step;$('colors').value=COLORS.indexOf(c.colors)+1;
-  S.pal=c.pal;for(const x of $('pal').children)x.setAttribute('aria-pressed',x.dataset.v===c.pal);
-  $('q').value=c.q;$('d').value=c.d;$('e').value=c.e;schedule()}
+function restore(tr){if(tr)apply(JSON.parse(tr.dataset.c))}
+function apply(c){
+  if(c.scale!=null){scalePct=c.scale;$('scale').value=Math.round(c.scale/5)*5}
+  if(c.step!=null)$('step').value=c.step;
+  if(c.colors!=null)$('colors').value=COLORS.indexOf(c.colors)+1;
+  if(c.pal){S.pal=c.pal;for(const x of $('pal').children)x.setAttribute('aria-pressed',x.dataset.v===c.pal)}
+  for(const k of ['q','d','str','lossy'])if(c[k]!=null)$(k).value=c[k];
+  if(c.opt!=null)$('opt').checked=c.opt;
+  schedule();
+}
 $('pick').addEventListener('click',()=>$('file').click());
 $('file').addEventListener('change',()=>{const f=$('file').files[0];if(f)openFile(f);$('file').value=''});
 async function openFile(f){if(!/gif$/i.test(f.type)&&!/\.gif$/i.test(f.name)){say('GIF 파일만 열 수 있어요.');return}
@@ -443,19 +667,19 @@ body.addEventListener('dragleave',ev=>{if(!ev.relatedTarget||!body.contains(ev.r
 body.addEventListener('drop',ev=>{ev.preventDefault();$('pvA').classList.remove('drop');const f=ev.dataTransfer.files[0];if(f)openFile(f)});
 
 /* ---------- 샘플 GIF: 그라데이션이라 색을 줄이면 계단이 바로 보여요 ---------- */
-(function sample(){
-  const W=240,H=180,N=30,cv=new OffscreenCanvas(W,H),x=cv.getContext('2d',{willReadFrequently:true}),enc=GIFEncoder();
+(async function sample(){
+  const W=240,H=180,N=30,cv=new OffscreenCanvas(W,H),x=cv.getContext('2d',{willReadFrequently:true}),frames=[];
   for(let i=0;i<N;i++){
     const t=i/N,g=x.createLinearGradient(0,0,W,H);
-    g.addColorStop(0,`hsl(${330+t*40} 80% 60%)`);g.addColorStop(1,`hsl(${20+t*30} 85% 55%)`);
+    g.addColorStop(0,'hsl(340 80% 62%)');g.addColorStop(1,'hsl(30 85% 58%)');
     x.fillStyle=g;x.fillRect(0,0,W,H);
     const r=x.createRadialGradient(0,0,4,0,0,40),cxp=W/2+Math.cos(t*Math.PI*2)*70,cyp=H/2+Math.sin(t*Math.PI*4)*40;
     r.addColorStop(0,'#fffbea');r.addColorStop(1,'#f5a623');
     x.save();x.translate(cxp,cyp);x.fillStyle=r;x.beginPath();x.arc(0,0,30,0,7);x.fill();x.restore();
-    const d=x.getImageData(0,0,W,H).data,p=quantize(d,256);
-    enc.writeFrame(applyPalette(d,p),W,H,{palette:p,delay:60});
+    frames.push({rgba:x.getImageData(0,0,W,H).data,delay:60});
   }
-  enc.finish();load(enc.bytes().buffer,'샘플.gif');
+  const res=await CORE.build(frames,W,H,{q:'pnn',colors:256,pal:'local',dither:'none',str:0,lossy:0,opt:false,hasAlpha:false});
+  if(!S.frames.length)load(res.bytes.buffer,'샘플.gif');
 })();
 labels();
 }
